@@ -65,12 +65,24 @@
 <section id="page-users" class="page"><h2 class="text-xl font-extrabold mb-1">Pengguna</h2><p class="text-sm text-muted mb-4">Kelola akun, role, status, dan aktivitas pengguna.</p><div class="card p-5"><div class="grid sm:grid-cols-3 gap-3"><div class="card p-3"><p class="text-muted text-xs">Total akun</p><b class="text-2xl">—</b></div><div class="card p-3"><p class="text-muted text-xs">Aktif</p><b class="text-2xl">—</b></div><div class="card p-3"><p class="text-muted text-xs">Diblokir</p><b class="text-2xl">—</b></div></div><p class="text-xs text-muted text-center py-12">Data pengguna menunggu sistem autentikasi dan database.</p></div></section>
 <section id="page-ads" class="page">
 <div class="flex flex-wrap justify-between gap-3 mb-4"><div><h2 class="text-xl font-extrabold">Monetisasi & Iklan</h2><p class="text-sm text-muted">Satu tempat untuk Adsterra dan jaringan iklan kompatibel.</p></div><button class="primary btn" onclick="addSlot()"><i class="fa fa-plus mr-1"></i> Tambah slot</button></div>
-<div class="grid sm:grid-cols-3 gap-3 mb-4"><div class="card p-4"><p class="text-xs text-muted">Jaringan</p><b class="text-lg">Adsterra compatible</b><p class="text-[10px] text-muted mt-1">Script HTML / JavaScript pihak ketiga</p></div><div class="card p-4"><p class="text-xs text-muted">Slot terdaftar</p><b id="slotCount" class="text-2xl">0</b></div><div class="card p-4"><p class="text-xs text-muted">Status implementasi</p><b class="text-amber-300">UI / draft</b><p class="text-[10px] text-muted mt-1">Belum ditayangkan ke pengunjung</p></div></div>
+<div class="grid sm:grid-cols-3 gap-3 mb-4"><div class="card p-4"><p class="text-xs text-muted">Jaringan</p><b class="text-lg">Adsterra compatible</b><p class="text-[10px] text-muted mt-1">Script HTML / JavaScript pihak ketiga</p></div><div class="card p-4"><p class="text-xs text-muted">Slot terdaftar</p><b id="slotCount" class="text-2xl">0</b></div><div class="card p-4"><p class="text-xs text-muted">Status implementasi</p><b class="text-amber-300">UI / draft</b><p class="text-[10px] text-muted mt-1">Belum ditayangkan ke pengunjung</p></div></div><div class="card p-4 mb-4">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h3 class="font-bold text-sm">Adsterra Publisher Statistics</h3><p class="text-xs text-muted mt-1">Laporan resmi dari akun Adsterra melalui API server-side.</p></div><span id="adsterraApiStatus" class="pill">Memeriksa koneksi...</span></div>
+<div class="grid sm:grid-cols-[1fr_1fr_auto] gap-2 mb-4"><label class="text-[11px] text-muted">Dari tanggal<input id="adsterraStart" class="field mt-1" type="date"></label><label class="text-[11px] text-muted">Sampai tanggal<input id="adsterraFinish" class="field mt-1" type="date"></label><button id="adsterraLoadBtn" class="primary btn self-end" type="button" onclick="loadAdsterraStats()">Muat statistik</button></div>
+<div id="adsterraStatsMessage" class="text-xs text-muted mb-3" aria-live="polite">Pilih rentang tanggal lalu muat statistik.</div>
+<div class="grid grid-cols-2 xl:grid-cols-5 gap-2 mb-4">
+<div class="rounded-xl border border-line p-3"><p class="text-[10px] text-muted">Revenue</p><b id="astRevenue" class="text-lg">—</b></div>
+<div class="rounded-xl border border-line p-3"><p class="text-[10px] text-muted">Impressions</p><b id="astImpressions" class="text-lg">—</b></div>
+<div class="rounded-xl border border-line p-3"><p class="text-[10px] text-muted">Clicks</p><b id="astClicks" class="text-lg">—</b></div>
+<div class="rounded-xl border border-line p-3"><p class="text-[10px] text-muted">CTR</p><b id="astCtr" class="text-lg">—</b></div>
+<div class="rounded-xl border border-line p-3"><p class="text-[10px] text-muted">CPM</p><b id="astCpm" class="text-lg">—</b></div>
+</div>
+<div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[560px]"><thead class="text-muted border-b border-line"><tr><th class="py-3">Tanggal</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>CPM</th><th>Revenue</th></tr></thead><tbody id="adsterraStatsRows"><tr><td colspan="6" class="py-6 text-center text-muted">Belum ada laporan yang dimuat.</td></tr></tbody></table></div>
+</div>
 <div class="card p-4 mb-4"><h3 class="font-bold text-sm">Panduan format iklan</h3><p class="text-xs text-muted mt-2 leading-relaxed">Tempel kode yang diberikan jaringan iklan secara utuh, termasuk tag script. Adsterra dan jaringan lain yang memberi kode HTML/JavaScript dapat memakai editor yang sama. Jangan tempel kode dari sumber yang tidak dipercaya. Script belum dieksekusi atau disuntikkan ke situs dari dashboard ini.</p></div>
 <div id="adSlots" class="space-y-3"></div>
 <div class="card p-4 mt-4"><h3 class="font-bold text-sm mb-3">Inspirasi penempatan iklan JIPAT</h3><div class="grid md:grid-cols-2 xl:grid-cols-3 gap-3"><div class="rounded-xl border border-line p-3"><b class="text-xs">Banner atas</b><p class="text-[10px] text-accent mt-1">728×90 /  responsive</p><p class="text-[11px] text-muted mt-2">Di bawah header atau sebelum daftar drama.</p></div><div class="rounded-xl border border-line p-3"><b class="text-xs">Native card</b><p class="text-[10px] text-accent mt-1">1:1 / 16:9</p><p class="text-[11px] text-muted mt-2">Disisipkan di antara kartu drama, diberi label Sponsored.</p></div><div class="rounded-xl border border-line p-3"><b class="text-xs">Anchor sticky</b><p class="text-[10px] text-accent mt-1">320×50 / responsive</p><p class="text-[11px] text-muted mt-2">Menempel di bawah layar; sediakan tombol tutup.</p></div><div class="rounded-xl border border-line p-3"><b class="text-xs">In-content</b><p class="text-[10px] text-accent mt-1">300×250</p><p class="text-[11px] text-muted mt-2">Di antara paragraf deskripsi atau daftar episode.</p></div><div class="rounded-xl border border-line p-3"><b class="text-xs">Interstitial</b><p class="text-[10px] text-accent mt-1">Full screen</p><p class="text-[11px] text-muted mt-2">Hanya pada perpindahan halaman; batasi frekuensi.</p></div><div class="rounded-xl border border-line p-3"><b class="text-xs">Player companion</b><p class="text-[10px] text-accent mt-1">300×250 / responsive</p><p class="text-[11px] text-muted mt-2">Di luar area kontrol video agar tidak menutupi player.</p></div><div class="rounded-xl border border-line p-3"><b class="text-xs">Popunder</b><p class="text-[10px] text-accent mt-1">Script network</p><p class="text-[11px] text-muted mt-2">Gunakan frekuensi rendah; berisiko mengganggu UX.</p></div><div class="rounded-xl border border-line p-3"><b class="text-xs">Social bar / in-page push</b><p class="text-[10px] text-accent mt-1">Responsive</p><p class="text-[11px] text-muted mt-2">Minta persetujuan dan pantau keluhan pengguna.</p></div><div class="rounded-xl border border-line p-3"><b class="text-xs">Pre-roll video</b><p class="text-[10px] text-accent mt-1">Video / VAST</p><p class="text-[11px] text-muted mt-2">Butuh dukungan player dan format VAST khusus.</p></div></div></div>
 </section>
-<section id="page-integrations" class="page"><h2 class="text-xl font-extrabold mb-1">Integrasi</h2><p class="text-sm text-muted mb-4">Koneksi layanan eksternal dan API.</p><div class="grid md:grid-cols-2 gap-3"><div class="card p-4"><b class="text-sm">YouTube Data API v3</b><p class="text-xs text-muted mt-1">Impor channel dan metadata video</p><span class="pill inline-block mt-3 text-emerald-300">API key tersimpan • siap diuji</span></div><div class="card p-4"><b class="text-sm">Adsterra</b><p class="text-xs text-muted mt-1">Kode iklan banner, native, popunder, social bar</p><span class="pill inline-block mt-3">Belum dikonfigurasi</span></div><div class="card p-4"><b class="text-sm">Cloudflare D1</b><p class="text-xs text-muted mt-1">Database katalog, pengguna, slot iklan</p><span class="pill inline-block mt-3">Terhubung • D1 aktif</span></div><div class="card p-4"><b class="text-sm">Cloudflare Analytics</b><p class="text-xs text-muted mt-1">Traffic dan performa</p><span class="pill inline-block mt-3">Belum dikonfigurasi</span></div><div class="card p-4"><b class="text-sm">Google OAuth</b><p class="text-xs text-muted mt-1">Login pengguna dan admin</p><span class="pill inline-block mt-3">Belum dikonfigurasi</span></div><div class="card p-4"><b class="text-sm">VAST / VMAP</b><p class="text-xs text-muted mt-1">Iklan video pre-roll dan mid-roll</p><span class="pill inline-block mt-3">Belum dikonfigurasi</span></div></div></section>
+<section id="page-integrations" class="page"><h2 class="text-xl font-extrabold mb-1">Integrasi</h2><p class="text-sm text-muted mb-4">Koneksi layanan eksternal dan API.</p><div class="grid md:grid-cols-2 gap-3"><div class="card p-4"><b class="text-sm">YouTube Data API v3</b><p class="text-xs text-muted mt-1">Impor channel dan metadata video</p><span class="pill inline-block mt-3 text-emerald-300">API key tersimpan • siap diuji</span></div><div class="card p-4"><b class="text-sm">Adsterra</b><p class="text-xs text-muted mt-1">Kode iklan banner, native, popunder, social bar</p><span class="pill inline-block mt-3 text-emerald-300">Publisher API Secret terpasang</span></div><div class="card p-4"><b class="text-sm">Cloudflare D1</b><p class="text-xs text-muted mt-1">Database katalog, pengguna, slot iklan</p><span class="pill inline-block mt-3">Terhubung • D1 aktif</span></div><div class="card p-4"><b class="text-sm">Cloudflare Analytics</b><p class="text-xs text-muted mt-1">Traffic dan performa</p><span class="pill inline-block mt-3">Belum dikonfigurasi</span></div><div class="card p-4"><b class="text-sm">Google OAuth</b><p class="text-xs text-muted mt-1">Login pengguna dan admin</p><span class="pill inline-block mt-3">Belum dikonfigurasi</span></div><div class="card p-4"><b class="text-sm">VAST / VMAP</b><p class="text-xs text-muted mt-1">Iklan video pre-roll dan mid-roll</p><span class="pill inline-block mt-3">Belum dikonfigurasi</span></div></div></section>
 <section id="page-settings" class="page"><h2 class="text-xl font-extrabold mb-1">Pengaturan Web</h2><p class="text-sm text-muted mb-4">Identitas dan konfigurasi umum JIPAT.</p><div class="card p-5 max-w-3xl space-y-3"><label class="text-xs text-muted">Nama website<input class="field mt-1" value="JIPAT"></label><label class="text-xs text-muted">Deskripsi<input class="field mt-1" value="Streaming Drama Asia"></label><label class="text-xs text-muted">Email kontak<input class="field mt-1" placeholder="admin@domain.com"></label><label class="text-xs text-muted">Mode pemeliharaan<select class="field mt-1"><option>Nonaktif</option><option>Aktif</option></select></label><button class="primary btn w-fit" onclick="alert('Pengaturan belum tersimpan ke backend.')">Simpan pengaturan</button></div></section>
 <section id="page-security" class="page"><h2 class="text-xl font-extrabold mb-1">Keamanan</h2><p class="text-sm text-muted mb-4">Checklist sebelum admin dipakai secara produksi.</p><div class="card p-5 space-y-3"><div class="flex gap-3 text-xs border-b border-line pb-3"><i class="fa-regular fa-circle text-amber-300 mt-0.5"></i><span>Login admin server-side (bukan localStorage)</span></div><div class="flex gap-3 text-xs border-b border-line pb-3"><i class="fa-regular fa-circle text-amber-300 mt-0.5"></i><span>Hash password dengan Argon2id / bcrypt</span></div><div class="flex gap-3 text-xs border-b border-line pb-3"><i class="fa-regular fa-circle text-amber-300 mt-0.5"></i><span>Session cookie HttpOnly + Secure + SameSite</span></div><div class="flex gap-3 text-xs border-b border-line pb-3"><i class="fa-regular fa-circle text-amber-300 mt-0.5"></i><span>Role-based access control pada setiap API</span></div><div class="flex gap-3 text-xs border-b border-line pb-3"><i class="fa-regular fa-circle text-amber-300 mt-0.5"></i><span>Rate limit login dan proteksi brute-force</span></div><div class="flex gap-3 text-xs border-b border-line pb-3"><i class="fa-regular fa-circle text-amber-300 mt-0.5"></i><span>CSRF protection untuk aksi mutasi</span></div><div class="flex gap-3 text-xs border-b border-line pb-3"><i class="fa-regular fa-circle text-amber-300 mt-0.5"></i><span>Simpan API key sebagai secret server-side</span></div><div class="flex gap-3 text-xs border-b border-line pb-3"><i class="fa-regular fa-circle text-amber-300 mt-0.5"></i><span>Audit log untuk perubahan konten dan iklan</span></div><div class="flex gap-3 text-xs border-b border-line pb-3"><i class="fa-regular fa-circle text-amber-300 mt-0.5"></i><span>Batasi domain dan sanitasi input script iklan</span></div></div></section>
 <section id="page-activity" class="page"><h2 class="text-xl font-extrabold mb-1">Log Aktivitas</h2><p class="text-sm text-muted mb-4">Riwayat perubahan admin.</p><div class="card p-5 text-center text-xs text-muted py-14">Audit log akan aktif setelah API dan database tersedia.</div></section>
@@ -124,6 +136,103 @@ async function adminRequest(path,method='GET',payload){
  if(!r.ok)throw new Error([d.error,d.detail].filter(Boolean).join(' — ')||'Permintaan gagal');return d;
 }
 
+function adsterraDateValue(d){return d.toISOString().slice(0,10)}
+function initAdsterraDates(){const end=new Date(),start=new Date();start.setDate(end.getDate()-6);const a=document.getElementById('adsterraStart'),b=document.getElementById('adsterraFinish');if(a&&!a.value)a.value=adsterraDateValue(start);if(b&&!b.value)b.value=adsterraDateValue(end)}
+function adsterraNumber(v){const n=Number(String(v??0).replace(/,/g,''));return Number.isFinite(n)?n:0}
+function adsterraMetric(row,...keys){for(const k of keys)if(row?.[k]!==undefined&&row?.[k]!==null&&row?.[k]!=='')return adsterraNumber(row[k]);return 0}
+function adsterraMoney(v){return '
+ const set=(id,label,ok)=>{const el=document.getElementById(id);if(el){el.textContent=label;el.className=ok?'text-emerald-300':'text-rose-300'}};
+ set('sysApi','Memeriksa...',false);set('sysD1','Memeriksa...',false);set('sysAuth','Memeriksa...',false);
+ try{const r=await fetch(ADMIN_API+'/health',{cache:'no-store'});const d=await r.json();const ok=r.ok&&d.ok===true;set('sysApi',ok?'Terhubung':'Tidak terhubung',ok);set('sysD1',ok&&d.database==='connected'?'Terhubung':'Tidak terhubung',ok&&d.database==='connected');}
+ catch(e){set('sysApi','Tidak terhubung',false);set('sysD1','Tidak terhubung',false)}
+ try{const r=await fetch(ADMIN_API+'/me',{credentials:'include',cache:'no-store'});const d=await r.json();set('sysAuth',r.ok&&d.ok?'Aktif':'Sesi tidak valid',r.ok&&d.ok)}
+ catch(e){set('sysAuth','Tidak dapat diperiksa',false)}
+}
+let dramaCategories=[];
+
+async function importYoutubeChannel(){
+ const channel=document.getElementById('ytChannel').value.trim(),count=Math.max(1,Math.min(1000,Number(document.getElementById('ytCount').value)||50)),category=document.getElementById('ytCategory').value,status=document.getElementById('ytImportStatus'),btn=document.getElementById('ytImportBtn');
+ if(!channel){status.textContent='Masukkan Channel ID atau @handle terlebih dahulu.';return}
+ btn.disabled=true;status.textContent='Menghubungkan ke YouTube Data API melalui server...';
+ try{const result=await adminRequest('/admin/youtube/import','POST',{channel,count,category,mode:'long'});status.textContent='Selesai: '+result.imported+' video baru disimpan, '+result.duplicates+' duplikat dilewati. Total ditemukan '+result.found+'.';await loadDramas()}
+ catch(e){status.textContent=e.message;if(e.message.includes('YOUTUBE_API_KEY'))status.textContent='API key belum dipasang. Buka Cloudflare → Workers & Pages → jipat-admin-api → Settings → Variables and Secrets, lalu tambahkan Secret bernama YOUTUBE_API_KEY.'}
+ finally{btn.disabled=false}
+}
+
+async function importYoutubeLink(){
+ const url=document.getElementById('ytVideoLink').value.trim(),category=document.getElementById('ytLinkCategory').value,status=document.getElementById('ytLinkImportStatus'),btn=document.getElementById('ytLinkImportBtn');
+ if(!url){status.textContent='Masukkan URL video YouTube.';return}btn.disabled=true;status.textContent='Mengambil metadata video dari YouTube...';
+ try{const result=await adminRequest('/admin/youtube/import-link','POST',{url,category});status.textContent=result.duplicate?'Video ini sudah ada di katalog.':'Berhasil mengimpor: '+result.title;document.getElementById('ytVideoLink').value='';await loadDramas();}
+ catch(e){status.textContent=e.message;if(e.message.includes('YOUTUBE_API_KEY'))status.textContent='Secret YOUTUBE_API_KEY belum dipasang pada Cloudflare Worker.'}
+ finally{btn.disabled=false}
+}
+window.importYoutubeLink=importYoutubeLink;
+window.importYoutubeChannel=importYoutubeChannel;
+
+function switchContentTab(tab){document.querySelectorAll('.content-tab').forEach(x=>x.classList.add('hidden'));document.getElementById('content-tab-'+tab)?.classList.remove('hidden');document.querySelectorAll('.import-tab').forEach(x=>x.classList.toggle('primary',x.dataset.importTab===tab));if(tab==='catalog')loadDramas();}
+window.switchContentTab=switchContentTab;
+function dramaTableRows(items){return items.length?items.map(x=>'<tr class="border-b border-line"><td class="py-3 pr-3"><b>'+esc(x.title)+'</b><div class="text-[10px] text-muted">'+esc(x.slug)+'</div></td><td>'+esc(x.category_name||'-')+'</td><td>'+Number(x.episode_count||0)+'</td><td><span class="pill">'+esc(x.status)+'</span></td><td><button class="secondary btn" onclick="deleteDrama(\''+esc(x.id)+'\')">Hapus</button></td></tr>').join(''):'<tr><td colspan="5" class="py-8 text-center text-muted">Belum ada data.</td></tr>';}
+async function loadDramas(){
+ const published=document.getElementById('publishedDramaRows'),draft=document.getElementById('draftDramaRows');if(!published||!draft)return;
+ published.innerHTML=draft.innerHTML='<tr><td colspan="5" class="py-8 text-center text-muted">Memuat...</td></tr>';
+ try{
+  const [d,c]=await Promise.all([adminRequest('/admin/dramas'),adminRequest('/admin/categories')]);const items=d.items||[];dramaCategories=c.items||[];
+  const options='<option value="">Tanpa kategori</option>'+dramaCategories.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>').join('');
+  ['ytCategory','ytLinkCategory'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=options});
+  const sel=document.getElementById('dramaCategory');if(sel)sel.innerHTML='<option value="">Tanpa kategori</option>'+dramaCategories.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');
+  const pubs=items.filter(x=>x.status==='published'),drafts=items.filter(x=>x.status!=='published');
+  published.innerHTML=dramaTableRows(pubs);draft.innerHTML=dramaTableRows(drafts);
+  document.getElementById('publishedCount').textContent=pubs.length+' drama';document.getElementById('draftCount').textContent=drafts.length+' drama';
+ }catch(e){published.innerHTML=draft.innerHTML='<tr><td colspan="5" class="py-8 text-center text-rose-300">'+esc(e.message)+'</td></tr>'}
+}
+function openDramaForm(){const m=document.getElementById('dramaModal');document.getElementById('dramaForm').reset();document.getElementById('dramaError').textContent='';m.classList.remove('hidden');m.classList.add('flex');}
+function closeDramaForm(){const m=document.getElementById('dramaModal');m.classList.add('hidden');m.classList.remove('flex');}
+async function deleteDrama(id){if(!confirm('Hapus drama ini beserta episode terkait?'))return;try{await adminRequest('/admin/dramas/'+id,'DELETE');await loadDramas()}catch(e){alert(e.message)}}
+window.loadDramas=loadDramas;window.openDramaForm=openDramaForm;window.closeDramaForm=closeDramaForm;window.deleteDrama=deleteDrama;
+document.getElementById('dramaForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();const btn=document.getElementById('dramaSave'),err=document.getElementById('dramaError');btn.disabled=true;err.textContent='';
+ const v=id=>document.getElementById(id).value;
+ try{await adminRequest('/admin/dramas','POST',{title:v('dramaTitle'),slug:v('dramaSlug'),category_id:v('dramaCategory')||null,synopsis:v('dramaSynopsis'),poster_url:v('dramaPoster'),cover_url:v('dramaCover'),release_year:Number(v('dramaYear'))||null,status:v('dramaStatus')});closeDramaForm();await loadDramas()}
+ catch(x){err.textContent=x.message}finally{btn.disabled=false}
+});
+
+// Toggle visibility for the administrator password field.
+document.querySelectorAll('#authGate input[type="password"]').forEach(input=>{
+ const wrap=document.createElement('div');wrap.className='relative mt-1';
+ input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+ input.classList.remove('mt-1');input.classList.add('pr-11');
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1';toggle.setAttribute('aria-label','Tampilkan password');toggle.setAttribute('aria-pressed','false');
+ toggle.innerHTML='<i class="fa-solid fa-eye" aria-hidden="true"></i>';
+ toggle.addEventListener('click',()=>{const visible=input.type==='password';input.type=visible?'text':'password';toggle.innerHTML=visible?'<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>':'<i class="fa-solid fa-eye" aria-hidden="true"></i>';toggle.setAttribute('aria-label',visible?'Sembunyikan password':'Tampilkan password');toggle.setAttribute('aria-pressed',String(visible));input.focus()});
+ wrap.appendChild(toggle);
+});
+
+const authGate=document.getElementById('authGate'),adminApp=document.getElementById('adminApp');
+async function api(path,body){const r=await fetch(ADMIN_API+path,{method:body?'POST':'GET',credentials:'include',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({error:'Respons server tidak valid'}));if(!r.ok)throw new Error([d.error,d.detail].filter(Boolean).join(' — ')||'Permintaan gagal');return d}
+function showAdmin(admin){authGate?.classList.add('hidden');adminApp?.classList.add('ready');const identity=document.getElementById('adminIdentity');if(identity)identity.textContent=admin.email+' • '+admin.role;if(location.hash==='#content')loadDramas()}
+
+document.getElementById('authForm')?.addEventListener('submit',async e=>{e.preventDefault();const err=document.getElementById('authError'),btn=document.getElementById('authSubmit');err.textContent='';btn.disabled=true;try{const email=document.getElementById('authEmail').value.trim().toLowerCase(),password=document.getElementById('authPassword').value;const data=await api('/login',{email,password});showAdmin(data.admin)}catch(x){err.textContent=x.message}finally{btn.disabled=false}});
+document.getElementById('logoutBtn')?.addEventListener('click',async()=>{try{await api('/logout',{})}catch(e){}location.reload()});
+(async()=>{try{const d=await api('/me');showAdmin(d.admin)}catch(e){authGate?.classList.remove('hidden')}})();
+</script></div></body></html>+adsterraNumber(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})}
+async function loadAdsterraStats(){
+ const btn=document.getElementById('adsterraLoadBtn'),msg=document.getElementById('adsterraStatsMessage'),status=document.getElementById('adsterraApiStatus'),start=document.getElementById('adsterraStart').value,finish=document.getElementById('adsterraFinish').value;
+ if(!start||!finish||start>finish){msg.textContent='Rentang tanggal tidak valid.';return}
+ btn.disabled=true;btn.textContent='Memuat...';msg.textContent='Mengambil laporan langsung dari Adsterra...';
+ try{
+  const data=await adminRequest('/admin/adsterra/stats?start_date='+encodeURIComponent(start)+'&finish_date='+encodeURIComponent(finish));
+  const t=data.totals||{};document.getElementById('astRevenue').textContent=adsterraMoney(t.revenue);
+  document.getElementById('astImpressions').textContent=adsterraNumber(t.impressions).toLocaleString('id-ID');
+  document.getElementById('astClicks').textContent=adsterraNumber(t.clicks).toLocaleString('id-ID');
+  document.getElementById('astCtr').textContent=adsterraNumber(t.ctr).toFixed(2)+'%';
+  document.getElementById('astCpm').textContent=adsterraMoney(t.cpm);
+  const rows=Array.isArray(data.items)?data.items:[];
+  document.getElementById('adsterraStatsRows').innerHTML=rows.length?rows.map(r=>{const imp=adsterraMetric(r,'impressions','views'),click=adsterraMetric(r,'clicks'),rev=adsterraMetric(r,'revenue','earnings'),ctr=adsterraMetric(r,'ctr')||(imp?click/imp*100:0),cpm=adsterraMetric(r,'cpm')||(imp?rev/imp*1000:0);return '<tr class="border-b border-line"><td class="py-3">'+esc(r.date||r.day||r.datetime||'—')+'</td><td>'+imp.toLocaleString('id-ID')+'</td><td>'+click.toLocaleString('id-ID')+'</td><td>'+ctr.toFixed(2)+'%</td><td>'+adsterraMoney(cpm)+'</td><td>'+adsterraMoney(rev)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="py-6 text-center text-muted">Tidak ada data pada rentang tanggal ini.</td></tr>';
+  status.textContent='API terhubung';status.className='pill text-emerald-300';msg.textContent='Laporan berhasil dimuat untuk '+start+' sampai '+finish+'.';
+ }catch(e){status.textContent='Gagal mengambil data';status.className='pill text-rose-300';msg.textContent=e.message;document.getElementById('adsterraStatsRows').innerHTML='<tr><td colspan="6" class="py-6 text-center text-rose-300">'+esc(e.message)+'</td></tr>'}
+ finally{btn.disabled=false;btn.textContent='Muat statistik'}
+}
+window.loadAdsterraStats=loadAdsterraStats;initAdsterraDates();
 async function checkSystemHealth(){
  const set=(id,label,ok)=>{const el=document.getElementById(id);if(el){el.textContent=label;el.className=ok?'text-emerald-300':'text-rose-300'}};
  set('sysApi','Memeriksa...',false);set('sysD1','Memeriksa...',false);set('sysAuth','Memeriksa...',false);
