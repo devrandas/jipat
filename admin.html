@@ -143,6 +143,17 @@ document.getElementById('dramaForm')?.addEventListener('submit',async e=>{
  catch(x){err.textContent=x.message}finally{btn.disabled=false}
 });
 
+// Toggle visibility for password and registration-token fields.
+document.querySelectorAll('#authGate input[type="password"]').forEach(input=>{
+ const wrap=document.createElement('div');wrap.className='relative mt-1';
+ input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+ input.classList.remove('mt-1');input.classList.add('pr-11');
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1';toggle.setAttribute('aria-label','Tampilkan password');toggle.setAttribute('aria-pressed','false');
+ toggle.innerHTML='<i class="fa-solid fa-eye" aria-hidden="true"></i>';
+ toggle.addEventListener('click',()=>{const visible=input.type==='password';input.type=visible?'text':'password';toggle.innerHTML=visible?'<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>':'<i class="fa-solid fa-eye" aria-hidden="true"></i>';toggle.setAttribute('aria-label',visible?'Sembunyikan password':'Tampilkan password');toggle.setAttribute('aria-pressed',String(visible));input.focus()});
+ wrap.appendChild(toggle);
+});
+
 const authGate=document.getElementById('authGate'),adminApp=document.getElementById('adminApp');
 async function api(path,body){const r=await fetch(ADMIN_API+path,{method:body?'POST':'GET',credentials:'include',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({error:'Respons server tidak valid'}));if(!r.ok)throw new Error(d.error||'Permintaan gagal');return d}
 function showAdmin(admin){authGate?.classList.add('hidden');adminApp?.classList.add('ready');const identity=document.getElementById('adminIdentity');if(identity)identity.textContent=admin.email+' • '+admin.role;if(location.hash==='#content')loadDramas()}
