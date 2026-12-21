@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A294A"/><stop offset=".55" stop-color="#10182D"/><stop offset="1" stop-color="#080D19"/></linearGradient><radialGradient id="glow"><stop stop-color="#E92F68" stop-opacity=".26"/><stop offset="1" stop-color="#E92F68" stop-opacity="0"/></radialGradient><linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FF5688"/><stop offset="1" stop-color="#D91F58"/></linearGradient></defs>
+<rect width="1080" height="1920" fill="url(#bg)"/>
+<circle cx="850" cy="480" r="560" fill="url(#glow)"/><circle cx="160" cy="1450" r="520" fill="url(#glow)" opacity=".45"/>
+<g opacity=".08" fill="none" stroke="#fff"><circle cx="540" cy="850" r="390" stroke-width="2"/><circle cx="540" cy="850" r="470" stroke-width="2"/></g>
+<g transform="translate(290 600) scale(1)">
+<rect width="500" height="500" rx="112" fill="#0B1224" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="4"/>
+<path d="M295 95v210c0 74-46 116-123 116-41 0-76-13-104-38l52-68c14 13 30 20 48 20 28 0 43-16 43-47V95z" fill="#F7F8FC"/>
+<path d="M324 155l110 71-110 71z" fill="url(#accent)"/>
+</g>
+<text x="540" y="1240" text-anchor="middle" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="104" font-weight="800" letter-spacing="12">JIPAT</text>
+<text x="540" y="1310" text-anchor="middle" fill="#B9C2D6" font-family="Arial,sans-serif" font-size="30" letter-spacing="5">STREAM DRAMA. FEEL THE STORY.</text>
+<rect x="440" y="1760" width="200" height="7" rx="4" fill="#FFFFFF" opacity=".14"/><rect x="440" y="1760" width="90" height="7" rx="4" fill="url(#accent)"/>
+</svg>
