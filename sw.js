@@ -3,9 +3,6 @@ const APP_SHELL = [
   '/',
   '/site.webmanifest',
   '/public/brand/jipat-logo-icon.png',
-  '/public/brand/jipat-logo-icon.png',
-  '/public/brand/jipat-logo-icon.png',
-  '/public/brand/jipat-logo-icon.png',
   '/public/brand/jipat-splash-screen.png'
 ];
 
