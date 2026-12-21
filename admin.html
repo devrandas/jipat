@@ -9,6 +9,10 @@
 <script>tailwind.config={theme:{extend:{colors:{ink:'#0b1020',panel:'#121a2d',line:'#26334d',accent:'#ff386b',muted:'#91a0b8'}}}}</script>
 <style>
 *{font-family:Inter,system-ui,sans-serif}body{background:#0b1020;color:#eef2ff}.navitem{display:flex;align-items:center;gap:12px;width:100%;padding:11px 13px;border-radius:12px;color:#9aa8c0;text-align:left;font-size:13px;font-weight:600}.navitem.active,.navitem:hover{background:#202b43;color:white}.navitem.active i{color:#ff386b}.page{display:none}.page.active{display:block}.card{background:#121a2d;border:1px solid #26334d;border-radius:16px}.field{width:100%;background:#0b1223;border:1px solid #2b3954;border-radius:10px;padding:11px 12px;color:#fff;font-size:13px;outline:none}.field:focus{border-color:#ff386b}.btn{border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700}.primary{background:#ff386b;color:white}.secondary{background:#202b43;color:#dce5f7}.pill{border:1px solid #34435f;border-radius:999px;padding:4px 9px;font-size:10px;color:#b8c5dc}
+
+#authGate{position:fixed;inset:0;z-index:100;background:#080d19;display:flex;align-items:center;justify-content:center;padding:20px}
+#authGate.hidden{display:none}#adminApp{display:none}#adminApp.ready{display:block}
+.authbox{width:100%;max-width:430px;background:#121a2d;border:1px solid #26334d;border-radius:20px;padding:28px}
 </style></head>
 <body>
 <div class="min-h-screen flex">
@@ -30,10 +34,10 @@
 <main class="flex-1 lg:ml-[250px] min-w-0">
 <header class="sticky top-0 z-20 bg-[#0b1020]/90 backdrop-blur border-b border-line px-4 md:px-8 py-3 flex items-center justify-between">
 <div class="flex items-center gap-3"><button id="mobileMenu" class="lg:hidden secondary btn"><i class="fa-solid fa-bars"></i></button><div><p class="text-xs text-muted">JIPAT / Admin</p><h1 id="pageTitle" class="font-extrabold text-lg">Ringkasan</h1></div></div>
-<div class="flex items-center gap-3"><span class="pill hidden sm:inline-flex"><i class="fa-solid fa-circle text-emerald-400 mr-1"></i> Mode rancangan</span><a href="/" class="secondary btn"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Lihat situs</a><div class="w-9 h-9 rounded-full bg-[#283653] flex items-center justify-center text-xs font-bold">AD</div></div>
+<div class="flex items-center gap-3"><span id="adminIdentity" class="pill hidden sm:inline-flex">Admin</span><button id="logoutBtn" class="secondary btn">Keluar</button><a href="/" class="secondary btn"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Lihat situs</a><div class="w-9 h-9 rounded-full bg-[#283653] flex items-center justify-center text-xs font-bold">AD</div></div>
 </header>
 <div class="p-4 md:p-8 max-w-[1500px] mx-auto">
-<div class="mb-5 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-100 text-xs leading-relaxed"><b>Catatan keamanan:</b> halaman ini belum dilindungi autentikasi server. URL yang tidak ditautkan dari situs publik bukan proteksi akses. Sebelum dipakai sungguhan, pasang login admin server-side dan simpan data di Cloudflare D1; jangan masukkan password/API rahasia di sini.</div>
+<div class="mb-5 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-100 text-xs leading-relaxed"><b>Autentikasi aktif:</b> akses dashboard memerlukan sesi server-side. Pengelolaan slot iklan masih berupa draft lokal dan belum tersimpan ke D1.</div>
 <section id="page-overview" class="page active">
 <div class="flex flex-wrap justify-between gap-3 mb-5"><div><h2 class="text-xl font-extrabold">Selamat datang di JIPAT</h2><p class="text-sm text-muted mt-1">Pantau konten, audiens, dan performa monetisasi.</p></div><span class="pill self-start">Dashboard overview</span></div>
 <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
@@ -75,5 +79,15 @@ function editSlot(i){const s=slots[i];addSlot();document.getElementById('slotFor
 function removeSlot(i){if(confirm('Hapus draft slot ini?')){slots.splice(i,1);saveSlots()}}
 function saveSlots(){localStorage.setItem('jipat_ad_slots_draft',JSON.stringify(slots));renderSlots()}
 document.getElementById('slotForm').onsubmit=e=>{e.preventDefault();const s={name:slotName.value,type:slotType.value,network:slotNetwork.value,placement:slotPlacement.value,code:slotCode.value,status:slotStatus.value,frequency:slotFrequency.value};const i=e.target.dataset.edit;if(i==='')slots.push(s);else slots[Number(i)]=s;saveSlots();closeSlot()}
-renderSlots();if(location.hash&&titles[location.hash.slice(1)])go(location.hash.slice(1));
+renderSlots();if(location.hash&&titles[location.hash.slice(1)])go(location.hash.slice(1));\n
+const ADMIN_API='https://jipat-admin-api.rockstylemelayu.workers.dev';
+let setupMode=false;
+const authGate=document.getElementById('authGate'),adminApp=document.getElementById('adminApp');
+async function api(path,body){const r=await fetch(ADMIN_API+path,{method:body?'POST':'GET',credentials:'include',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({error:'Respons server tidak valid'}));if(!r.ok)throw new Error(d.error||'Permintaan gagal');return d}
+function showAdmin(admin){authGate.classList.add('hidden');adminApp.classList.add('ready');document.getElementById('adminIdentity').textContent=admin.email+' • '+admin.role}
+document.getElementById('toggleSetup').onclick=()=>{setupMode=!setupMode;document.getElementById('setupFields').classList.toggle('hidden',!setupMode);document.getElementById('authHeading').textContent=setupMode?'Aktivasi administrator':'Login administrator';document.getElementById('authInfo').textContent=setupMode?'Buat password admin pertama kali. Token setup harus dipasang sebagai secret di Cloudflare.':'Masuk menggunakan akun admin yang sudah diaktifkan.';document.getElementById('authSubmit').textContent=setupMode?'Aktifkan akun':'Masuk';document.getElementById('toggleSetup').textContent=setupMode?'Kembali ke login':'Aktivasi admin pertama kali';document.getElementById('authPassword').autocomplete=setupMode?'new-password':'current-password';document.getElementById('authError').textContent=''};
+document.getElementById('authForm').onsubmit=async e=>{e.preventDefault();const err=document.getElementById('authError'),btn=document.getElementById('authSubmit');err.textContent='';btn.disabled=true;try{const email=document.getElementById('authEmail').value,password=document.getElementById('authPassword').value;const data=setupMode?await api('/setup',{email,password,token:document.getElementById('setupToken').value}):await api('/login',{email,password});showAdmin(data.admin)}catch(x){err.textContent=x.message}finally{btn.disabled=false}};
+document.getElementById('logoutBtn').onclick=async()=>{try{await api('/logout',{})}catch(e){}location.reload()};
+(async()=>{try{const d=await api('/me');showAdmin(d.admin)}catch(e){authGate.classList.remove('hidden')}})();
+
 </script></body></html>
