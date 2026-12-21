@@ -127,18 +127,29 @@
     </style>
 
     <style>
-      #jipat-install-prompt{position:fixed;inset:0;z-index:120;background:rgba(2,6,20,.78);backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center;padding:18px}
-      #jipat-install-prompt.is-visible{display:flex}
-      .jipat-install-card{width:min(100%,440px);border:1px solid rgba(255,255,255,.12);border-radius:26px;background:linear-gradient(145deg,#111d3d,#090e20 72%);box-shadow:0 24px 90px rgba(0,0,0,.6);padding:22px;color:#fff;animation:jipatPromptIn .28s ease-out}
-      @keyframes jipatPromptIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+      #jipat-install-banner{display:none;position:sticky;top:0;z-index:80;padding:10px 12px;background:linear-gradient(100deg,#14264d,#10182d 62%,#35102a);border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+      #jipat-install-banner.is-visible{display:flex}
+      #jipat-install-banner .jipat-banner-icon{width:42px;height:42px;border-radius:12px;flex:none;object-fit:cover;background:#09132f}
+      #jipat-install-banner .jipat-banner-install{background:linear-gradient(90deg,#ff1558,#d90049);color:#fff;border-radius:999px;padding:9px 14px;font-size:11px;font-weight:900;white-space:nowrap}
+      #jipat-install-banner .jipat-banner-skip{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);color:#dbe4ff;flex:none;font-size:19px;line-height:1}
       #jipat-launch-splash{position:fixed;inset:0;z-index:150;background:#09132f url('/brand/splash-screen.svg') center center/cover no-repeat;display:none}
       #jipat-launch-splash.is-visible{display:block}
-      @media(min-width:700px){#jipat-install-prompt{align-items:center}}
-    </style>
+      @media (display-mode:standalone){#jipat-install-banner{display:none!important}}
+      @media (display-mode:fullscreen){#jipat-install-banner{display:none!important}}
+    </style>yle>
 </head>
 <body>
 
     <div id="app-shell">
+        <div id="jipat-install-banner" role="region" aria-label="Install aplikasi JIPAT">
+        <img class="jipat-banner-icon" src="/brand/jipat-mark.svg" alt="JIPAT">
+        <div style="min-width:0;flex:1;padding:0 8px">
+          <div style="font-size:12px;font-weight:900;letter-spacing:.04em;color:#fff">Pasang aplikasi JIPAT</div>
+          <div style="font-size:10px;color:#c2cce5;line-height:1.35">Akses lebih cepat langsung dari layar utama</div>
+        </div>
+        <button id="jipat-banner-install" class="jipat-banner-install" type="button">INSTALL</button>
+        <button id="jipat-banner-skip" class="jipat-banner-skip" type="button" aria-label="Lewati">×</button>
+      </div>
         <!-- Toast Notification -->
         <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] bg-brand-card border border-white/10 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-2xl transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 whitespace-nowrap">
             <i class="fa-solid fa-circle-check text-brand-500"></i>
@@ -1312,82 +1323,89 @@
     </script>
 
     <div id="jipat-launch-splash" aria-hidden="true"></div>
-    <div id="jipat-install-prompt" role="dialog" aria-modal="true" aria-labelledby="jipat-install-title">
-      <div class="jipat-install-card">
-        <button id="jipat-install-close" aria-label="Tutup" style="float:right;background:rgba(255,255,255,.1);border:0;color:#dbe4ff;border-radius:50%;width:34px;height:34px;font-size:20px">×</button>
-        <div style="display:flex;align-items:center;gap:14px;margin:4px 0 18px">
-          <img src="/brand/jipat-mark.svg" alt="JIPAT" width="66" height="66" style="border-radius:17px;box-shadow:0 8px 24px #0008">
-          <div><div style="font-size:11px;letter-spacing:.18em;color:#aebce2;font-weight:800">APLIKASI RESMI</div><h2 id="jipat-install-title" style="font-size:25px;font-weight:900;letter-spacing:.04em;margin:2px 0 0">JIPAT</h2><p style="font-size:12px;color:#aeb9d4;margin:2px 0 0">Drama favorit, lebih praktis.</p></div>
-        </div>
-        <p style="font-size:14px;line-height:1.6;color:#d8def0;margin:0 0 18px">Pasang JIPAT di perangkatmu untuk akses lebih cepat langsung dari layar utama.</p>
-        <button id="jipat-install-action" style="width:100%;padding:13px 16px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff1558,#d90049);color:white;font-size:14px;font-weight:900;letter-spacing:.04em">INSTALL JIPAT</button>
-        <p id="jipat-install-help" style="font-size:11px;line-height:1.5;color:#8f9dbf;text-align:center;margin:12px 8px 0">Tambahkan JIPAT ke layar utama perangkatmu.</p>
-      </div>
-    </div>
     <script>
     (() => {
-      const promptEl = document.getElementById('jipat-install-prompt');
-      const installBtn = document.getElementById('jipat-install-action');
-      const closeBtn = document.getElementById('jipat-install-close');
-      const helpEl = document.getElementById('jipat-install-help');
+      const banner = document.getElementById('jipat-install-banner');
+      const installButton = document.getElementById('jipat-banner-install');
+      const skipButton = document.getElementById('jipat-banner-skip');
       const splash = document.getElementById('jipat-launch-splash');
-      const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true;
-      const alreadyInstalled = () => standalone() || localStorage.getItem('jipat_pwa_installed') === '1';
-      let installEvent = null;
-      let promptShown = false;
-      const hidePrompt = () => { promptEl.classList.remove('is-visible'); };
-      const markPromptSeen = () => { try { localStorage.setItem('jipat_install_prompt_seen','1'); } catch (_) {} };
-      const showPrompt = () => {
-        if (promptShown || alreadyInstalled()) return;
-        try { if (localStorage.getItem('jipat_install_prompt_seen') === '1') return; } catch (_) {}
-        promptShown = true;
-        promptEl.classList.add('is-visible');
+      if (!banner || !installButton || !skipButton) return;
+      const isStandalone = () =>
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone === true;
+      let installPrompt = null;
+      let helpMode = false;
+      const dismissed = () => {
+        try { return localStorage.getItem('jipat_install_banner_skipped') === '1'; }
+        catch (_) { return false; }
       };
-      if (standalone()) {
-        try { localStorage.setItem('jipat_pwa_installed','1'); } catch (_) {}
+      const hideBanner = () => banner.classList.remove('is-visible');
+      const showBanner = () => {
+        if (isStandalone() || dismissed()) return;
+        banner.classList.add('is-visible');
+      };
+      if (isStandalone()) {
+        hideBanner();
         splash.classList.add('is-visible');
-        window.addEventListener('load', () => setTimeout(() => splash.classList.remove('is-visible'), 1150), {once:true});
+        const removeSplash = () => setTimeout(() => splash.classList.remove('is-visible'), 1050);
+        if (document.readyState === 'complete') removeSplash();
+        else window.addEventListener('load', removeSplash, {once:true});
+      } else {
+        window.addEventListener('load', () => setTimeout(showBanner, 700), {once:true});
       }
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(err => console.warn('JIPAT service worker:', err)));
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', {scope:'/'})
+            .then(reg => reg.update().catch(()=>{}))
+            .catch(err => console.warn('JIPAT service worker:', err));
+        }, {once:true});
       }
       window.addEventListener('beforeinstallprompt', event => {
         event.preventDefault();
-        installEvent = event;
-        setTimeout(showPrompt, 900);
+        installPrompt = event;
+        if (!isStandalone() && !dismissed()) showBanner();
       });
       window.addEventListener('appinstalled', () => {
-        try { localStorage.setItem('jipat_pwa_installed','1'); localStorage.setItem('jipat_install_prompt_seen','1'); } catch (_) {}
-        hidePrompt();
-        installEvent = null;
+        installPrompt = null;
+        hideBanner();
+        try { localStorage.setItem('jipat_pwa_installed','1'); } catch (_) {}
       });
-      window.addEventListener('load', () => {
-        if (!alreadyInstalled()) setTimeout(showPrompt, 1800);
-      }, {once:true});
-      closeBtn.addEventListener('click', () => { markPromptSeen(); hidePrompt(); });
-      promptEl.addEventListener('click', event => { if (event.target === promptEl) { markPromptSeen(); hidePrompt(); } });
-      installBtn.addEventListener('click', async () => {
-        if (installEvent) {
-          installEvent.prompt();
-          const choice = await installEvent.userChoice;
-          if (choice && choice.outcome === 'accepted') {
+      skipButton.addEventListener('click', () => {
+        try { localStorage.setItem('jipat_install_banner_skipped','1'); } catch (_) {}
+        hideBanner();
+      });
+      installButton.addEventListener('click', async () => {
+        if (isStandalone()) { hideBanner(); return; }
+        if (installPrompt) {
+          installPrompt.prompt();
+          const result = await installPrompt.userChoice;
+          if (result && result.outcome === 'accepted') {
             try { localStorage.setItem('jipat_pwa_installed','1'); } catch (_) {}
-            markPromptSeen();
-          } else {
-            markPromptSeen();
+            hideBanner();
           }
-          installEvent = null;
-          hidePrompt();
+          installPrompt = null;
           return;
         }
-        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-        helpEl.textContent = isIOS
-          ? 'Di Safari: tekan tombol Bagikan, lalu pilih “Add to Home Screen / Tambahkan ke Layar Utama”.'
-          : 'Buka menu browser (⋮), lalu pilih “Install app” atau “Tambahkan ke layar utama”.';
-        installBtn.textContent = 'MENGERTI';
-        installBtn.onclick = () => { markPromptSeen(); hidePrompt(); };
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const help = ios
+          ? 'Untuk memasang di iPhone/iPad: buka menu Bagikan di Safari, lalu pilih “Tambahkan ke Layar Utama”.'
+          : 'Browser belum menampilkan tombol instal otomatis. Buka menu browser (⋮), lalu pilih “Install app” atau “Tambahkan ke layar utama”.';
+        const caption = banner.querySelector('div[style*="min-width:0"] div:last-child');
+        if (caption) caption.textContent = help;
+        installButton.textContent = 'OK';
+        if (!helpMode) {
+          helpMode = true;
+          installButton.addEventListener('click', () => {
+            try { localStorage.setItem('jipat_install_banner_skipped','1'); } catch (_) {}
+            hideBanner();
+          }, {once:true});
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isStandalone()) hideBanner();
       });
     })();
-    </script>
+    </script>ipt>
 </body>
 </html>
