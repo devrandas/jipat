@@ -242,7 +242,18 @@
 
                 <!-- Adsterra Player 320x50: tampil 30 detik, jeda 60 detik, maksimal 7 kali -->
                 <div id="jipat-player-ad" class="absolute left-1/2 bottom-24 z-[30] -translate-x-1/2 w-[min(320px,calc(100vw-16px))] h-[50px] hidden items-center justify-center rounded-md bg-black/90 border border-white/20 shadow-2xl">
-                    <div id="jipat-player-ad-content" class="w-[320px] max-w-full h-[50px] overflow-hidden"></div>
+                    <div id="jipat-player-ad-content" class="w-[320px] max-w-full h-[50px] overflow-hidden">
+                        <script>
+                          atOptions = {
+                            'key' : '4049807fba4823d480049467fa7534eb',
+                            'format' : 'iframe',
+                            'height' : 50,
+                            'width' : 320,
+                            'params' : {}
+                          };
+                        </script>
+                        <script data-cfasync="false" src="https://brijmohan.org/22/4049807fba4823d480049467fa7534eb"></script>
+                    </div>
                     <button id="jipat-player-ad-skip" type="button" aria-label="Lewati iklan" class="absolute -top-7 right-0 rounded-t-md border border-white/20 border-b-0 bg-slate-900 px-3 py-1 text-[11px] font-bold text-white shadow-lg">Lewati ×</button>
                 </div>
 
@@ -955,26 +966,12 @@
 
         function loadJipatPlayerAd() {
             if (jipatPlayerAdLoaded) return;
-            const host = document.getElementById('jipat-player-ad-content');
-            if (!host) return;
-            window.atOptions = {
-                key: '4049807fba4823d480049467fa7534eb',
-                format: 'iframe',
-                height: 50,
-                width: 320,
-                params: {}
-            };
-            const script = document.createElement('script');
-            script.async = true;
-            script.dataset.cfasync = 'false';
-            script.src = 'https://brijmohan.org/22/4049807fba4823d480049467fa7534eb';
-            host.appendChild(script);
             jipatPlayerAdLoaded = true;
         }
 
         function hideJipatPlayerAd(scheduleNext = true) {
             const ad = document.getElementById('jipat-player-ad');
-            if (ad) ad.classList.add('hidden');
+            if (ad) { ad.classList.add('hidden'); ad.classList.remove('flex'); }
             if (jipatPlayerAdHideTimer) clearTimeout(jipatPlayerAdHideTimer);
             if (jipatPlayerAdTimer) clearTimeout(jipatPlayerAdTimer);
             jipatPlayerAdHideTimer = null;
