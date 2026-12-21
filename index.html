@@ -1253,6 +1253,40 @@
             if (apiKey) localStorage.setItem('jipat_yt_apikey', apiKey);
             showToast('Pengaturan & YouTube API Key disimpan!');
         }
+
+        // Load the published JIPAT catalog from the same D1 database used by the admin.
+        async function loadPublishedCatalog() {
+            try {
+                const response = await fetch('https://api.gameforlife.web.id/public/dramas', { headers: { 'accept': 'application/json' } });
+                if (!response.ok) throw new Error('Catalog API unavailable');
+                const payload = await response.json();
+                const items = Array.isArray(payload.items) ? payload.items : [];
+                if (!items.length) return;
+                const fromDb = items.map((item, index) => {
+                    const videoUrl = item.video_url || '';
+                    const match = String(videoUrl).match(/(?:v=|youtu\\.be\\/|shorts\\/|embed\\/)([a-zA-Z0-9_-]{11})/);
+                    const youtubeId = match ? match[1] : (item.source_id || '');
+                    if (!youtubeId) return null;
+                    const thumb = item.poster_url || item.cover_url || ('https://img.youtube.com/vi/' + youtubeId + '/hqdefault.jpg');
+                    return {
+                        id: item.id, title: item.title || 'Drama tanpa judul',
+                        category: item.category_name || 'Lainnya', ep: (Number(item.episode_count) || 1) + ' Episode',
+                        views: 'Baru', rating: '9.8', youtubeId,
+                        desc: item.synopsis || 'Drama pilihan JIPAT.',
+                        thumb169: thumb, thumb916: thumb
+                    };
+                }).filter(Boolean);
+                if (!fromDb.length) return;
+                dramas = fromDb;
+                fromDb.forEach(d => { if (!categories.includes(d.category)) categories.push(d.category); });
+                renderCategories();
+                renderShortsFeed();
+                renderDiscoverSections();
+            } catch (error) {
+                console.warn('Gagal memuat katalog JIPAT:', error.message);
+            }
+        }
+        loadPublishedCatalog();
     </script>
 </body>
 </html>
