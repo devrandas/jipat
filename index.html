@@ -159,6 +159,10 @@
       #jipat-anchor-ad-content{width:320px;height:50px;max-width:100%;overflow:hidden}
       #jipat-anchor-ad-content iframe{max-width:100%;border:0}
       #jipat-anchor-close{position:absolute;right:0;top:-23px;width:23px;height:21px;border-radius:5px 5px 0 0;background:#20283a;color:#fff;font-size:15px;line-height:1;border:1px solid rgba(255,255,255,.2);border-bottom:0}
+      #jipat-player-ad{box-sizing:border-box}
+      #jipat-player-ad-content iframe{display:block;width:320px;max-width:100%;height:50px;border:0}
+      #jipat-player-ad-skip{z-index:2;line-height:1.2}
+
       @media (display-mode:standalone){#jipat-anchor-ad{bottom:calc(68px + env(safe-area-inset-bottom))}}
     </style>
 </head>
@@ -236,21 +240,10 @@
                     </button>
                 </div>
 
-                <!-- Adsterra Player Companion 300x250 -->
-                <div id="jipat-player-ad" class="absolute left-1/2 bottom-24 z-[19] -translate-x-1/2 w-[min(300px,calc(100vw-24px))] min-h-[250px] rounded-xl bg-black/85 border border-white/15 p-1 shadow-2xl">
-                    <div class="text-center text-[9px] tracking-widest text-gray-400 mb-1">IKLAN</div>
-                    <div id="jipat-player-ad-content" class="w-[300px] max-w-full min-h-[250px] mx-auto overflow-hidden">
-                        <script>
-                          atOptions = {
-                            'key' : '286510e8e24e243944354e63a30d40e1',
-                            'format' : 'iframe',
-                            'height' : 250,
-                            'width' : 300,
-                            'params' : {}
-                          };
-                        </script>
-                        <script data-cfasync="false" src="https://brijmohan.org/22/286510e8e24e243944354e63a30d40e1"></script>
-                    </div>
+                <!-- Adsterra Player 320x50: tampil 30 detik, jeda 60 detik, maksimal 7 kali -->
+                <div id="jipat-player-ad" class="absolute left-1/2 bottom-24 z-[30] -translate-x-1/2 w-[min(320px,calc(100vw-16px))] h-[50px] hidden items-center justify-center rounded-md bg-black/90 border border-white/20 shadow-2xl">
+                    <div id="jipat-player-ad-content" class="w-[320px] max-w-full h-[50px] overflow-hidden"></div>
+                    <button id="jipat-player-ad-skip" type="button" aria-label="Lewati iklan" class="absolute -top-7 right-0 rounded-t-md border border-white/20 border-b-0 bg-slate-900 px-3 py-1 text-[11px] font-bold text-white shadow-lg">Lewati ×</button>
                 </div>
 
                 <!-- Bottom HUD (Auto-hide 10 detik) -->
@@ -954,6 +947,77 @@
             if (document.getElementById('profile-saved')) document.getElementById('profile-saved').innerText = savedIds.length;
         }
 
+        let jipatPlayerAdTimer = null;
+        let jipatPlayerAdHideTimer = null;
+        let jipatPlayerAdShown = 0;
+        let jipatPlayerAdLoaded = false;
+        let jipatPlayerAdStarted = false;
+
+        function loadJipatPlayerAd() {
+            if (jipatPlayerAdLoaded) return;
+            const host = document.getElementById('jipat-player-ad-content');
+            if (!host) return;
+            window.atOptions = {
+                key: '4049807fba4823d480049467fa7534eb',
+                format: 'iframe',
+                height: 50,
+                width: 320,
+                params: {}
+            };
+            const script = document.createElement('script');
+            script.async = true;
+            script.dataset.cfasync = 'false';
+            script.src = 'https://brijmohan.org/22/4049807fba4823d480049467fa7534eb';
+            host.appendChild(script);
+            jipatPlayerAdLoaded = true;
+        }
+
+        function hideJipatPlayerAd(scheduleNext = true) {
+            const ad = document.getElementById('jipat-player-ad');
+            if (ad) ad.classList.add('hidden');
+            if (jipatPlayerAdHideTimer) clearTimeout(jipatPlayerAdHideTimer);
+            if (jipatPlayerAdTimer) clearTimeout(jipatPlayerAdTimer);
+            jipatPlayerAdHideTimer = null;
+            jipatPlayerAdTimer = null;
+            if (scheduleNext && jipatPlayerAdShown < 7 && !document.getElementById('video-modal')?.classList.contains('hidden')) {
+                jipatPlayerAdTimer = setTimeout(showJipatPlayerAd, 60000);
+            }
+        }
+
+        function showJipatPlayerAd() {
+            const modal = document.getElementById('video-modal');
+            const ad = document.getElementById('jipat-player-ad');
+            if (!ad || !modal || modal.classList.contains('hidden') || jipatPlayerAdShown >= 7) return;
+            loadJipatPlayerAd();
+            jipatPlayerAdShown += 1;
+            ad.classList.remove('hidden');
+            ad.classList.add('flex');
+            if (jipatPlayerAdHideTimer) clearTimeout(jipatPlayerAdHideTimer);
+            jipatPlayerAdHideTimer = setTimeout(() => hideJipatPlayerAd(true), 30000);
+        }
+
+        function startJipatPlayerAdCycle() {
+            if (jipatPlayerAdStarted) return;
+            jipatPlayerAdStarted = true;
+            jipatPlayerAdShown = 0;
+            showJipatPlayerAd();
+        }
+
+        function stopJipatPlayerAdCycle() {
+            [jipatPlayerAdTimer, jipatPlayerAdHideTimer].forEach(timer => { if (timer) clearTimeout(timer); });
+            jipatPlayerAdTimer = null;
+            jipatPlayerAdHideTimer = null;
+            const ad = document.getElementById('jipat-player-ad');
+            if (ad) { ad.classList.add('hidden'); ad.classList.remove('flex'); }
+            jipatPlayerAdStarted = false;
+            jipatPlayerAdShown = 0;
+        }
+
+        document.getElementById('jipat-player-ad-skip')?.addEventListener('click', event => {
+            event.stopPropagation();
+            hideJipatPlayerAd(true);
+        });
+
         function openVideoModal(id) {
             const drama = dramas.find(d => d.id === id);
             if (!drama) return;
@@ -971,6 +1035,7 @@
             const modal = document.getElementById('video-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            startJipatPlayerAdCycle();
             scheduleModalHudAutoHide();
             if (modal.requestFullscreen) {
                 modal.requestFullscreen().catch(() => {});
@@ -1028,6 +1093,7 @@
 
         function closeVideoModal() {
             clearTimeout(modalHudTimer);
+            stopJipatPlayerAdCycle();
             if (document.fullscreenElement && document.exitFullscreen) {
                 document.exitFullscreen().catch(() => {});
             }
