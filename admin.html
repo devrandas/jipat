@@ -100,7 +100,7 @@ const slotForm=document.getElementById('slotForm');
 if(slotForm)slotForm.addEventListener('submit',e=>{e.preventDefault();const val=id=>document.getElementById(id).value;const s={name:val('slotName'),type:val('slotType'),network:val('slotNetwork'),placement:val('slotPlacement'),code:val('slotCode'),status:val('slotStatus'),frequency:val('slotFrequency')};const i=e.target.dataset.edit;if(i==='')slots.push(s);else slots[Number(i)]=s;saveSlots();closeSlot()});
 renderSlots();
 if(location.hash&&titles[location.hash.slice(1)])go(location.hash.slice(1));
-const ADMIN_API='https://api.jipat.gameforlife.web.id';
+const ADMIN_API='https://api.gameforlife.web.id';
 let setupMode=false;
 
 async function adminRequest(path,method='GET',payload){
