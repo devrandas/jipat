@@ -1264,7 +1264,6 @@
                 if (!items.length) return;
                 const fromDb = items.map((item, index) => {
                     const videoUrl = item.video_url || '';
-                    const youtubeId = (() => { try { const u = new URL(videoUrl); return u.searchParams.get('v') || u.pathname.split('/').filter(Boolean).pop() || ''; } catch { return ''; } })();
                     const youtubeId = (() => { try { const u = new URL(videoUrl); return u.searchParams.get('v') || u.pathname.split('/').filter(Boolean).pop() || item.source_id || ''; } catch { return item.source_id || ''; } })();
                     if (!youtubeId) return null;
                     const thumb = item.poster_url || item.cover_url || ('https://img.youtube.com/vi/' + youtubeId + '/hqdefault.jpg');
