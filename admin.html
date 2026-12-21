@@ -114,8 +114,8 @@ const slotForm=document.getElementById('slotForm');
 if(slotForm)slotForm.addEventListener('submit',e=>{e.preventDefault();const val=id=>document.getElementById(id).value;const s={name:val('slotName'),type:val('slotType'),network:val('slotNetwork'),placement:val('slotPlacement'),code:val('slotCode'),status:val('slotStatus'),frequency:val('slotFrequency')};const i=e.target.dataset.edit;if(i==='')slots.push(s);else slots[Number(i)]=s;saveSlots();closeSlot()});
 renderSlots();
 if(location.hash&&titles[location.hash.slice(1)])go(location.hash.slice(1));
-checkSystemHealth();
 const ADMIN_API='https://api.gameforlife.web.id';
+
 
 
 async function adminRequest(path,method='GET',payload){
@@ -132,6 +132,7 @@ async function checkSystemHealth(){
  try{const r=await fetch(ADMIN_API+'/me',{credentials:'include',cache:'no-store'});const d=await r.json();set('sysAuth',r.ok&&d.ok?'Aktif':'Sesi tidak valid',r.ok&&d.ok)}
  catch(e){set('sysAuth','Tidak dapat diperiksa',false)}
 }
+checkSystemHealth();
 let dramaCategories=[];
 
 async function importYoutubeChannel(){
