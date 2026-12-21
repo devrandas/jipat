@@ -1,5 +1,5 @@
-const CACHE_NAME = 'jipat-pwa-v2';
-const APP_SHELL = ['/', '/site.webmanifest', '/brand/favicon.svg', '/brand/jipat-mark.svg', '/brand/icon-192.svg', '/brand/icon-512.svg', '/brand/splash-screen.svg'];
+const CACHE_NAME = 'jipat-pwa-v3';
+const APP_SHELL = ['/', '/site.webmanifest', '/brand/favicon.svg', '/brand/jipat-mark.svg', '/brand/icon-192.svg', '/brand/icon-512.svg', '/brand/icon-192.png', '/brand/icon-512.png', '/brand/splash-screen.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
