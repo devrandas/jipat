@@ -1,13 +1,14 @@
 {
-  "name": "JIPAT",
+  "name": "JIPAT - Stream Drama",
   "short_name": "JIPAT",
   "description": "Stream Drama. Feel the Story.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#10182D",
-  "theme_color": "#10182D",
+  "background_color": "#07102B",
+  "theme_color": "#07102B",
   "icons": [
-    { "src": "/brand/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/brand/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "/brand/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/brand/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
