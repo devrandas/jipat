@@ -136,6 +136,15 @@
       #jipat-launch-splash.is-visible{display:block}
       @media (display-mode:standalone){#jipat-install-banner{display:none!important}}
       @media (display-mode:fullscreen){#jipat-install-banner{display:none!important}}
+      #jipat-banner-ad{position:relative;width:100%;max-width:728px;margin:2px auto 4px;overflow:hidden;border-radius:8px;background:rgba(255,255,255,.025)}
+      #jipat-banner-ad .ad-label{font-size:9px;letter-spacing:.12em;color:#77809a;text-align:center;margin-bottom:2px}
+      #jipat-banner-ad-content{position:relative;width:728px;height:90px;left:50%;transform:translateX(-50%);transform-origin:top center}
+      #jipat-banner-ad-content iframe{border:0}
+      #jipat-anchor-ad{position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;width:min(320px,calc(100vw - 16px));height:50px;overflow:visible;display:flex;align-items:center;justify-content:center;background:#111827;border:1px solid rgba(255,255,255,.18);border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+      #jipat-anchor-ad-content{width:320px;height:50px;max-width:100%;overflow:hidden}
+      #jipat-anchor-ad-content iframe{max-width:100%;border:0}
+      #jipat-anchor-close{position:absolute;right:0;top:-23px;width:23px;height:21px;border-radius:5px 5px 0 0;background:#20283a;color:#fff;font-size:15px;line-height:1;border:1px solid rgba(255,255,255,.2);border-bottom:0}
+      @media (display-mode:standalone){#jipat-anchor-ad{bottom:calc(68px + env(safe-area-inset-bottom))}}
     </style>
 </head>
 <body>
@@ -260,6 +269,22 @@
                         <input id="search-input" oninput="handleSearch(this.value)" type="text" placeholder="Cari drama China, CEO, kerajaan..." class="w-full bg-brand-card border border-white/10 rounded-full pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-brand-500">
                     </div>
                     <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+
+                <div id="jipat-banner-ad" aria-label="Iklan">
+                    <div class="ad-label">IKLAN</div>
+                    <div id="jipat-banner-ad-content">
+                        <script>
+                          atOptions = {
+                            'key' : '38226821347a95fd475496381563d5ee',
+                            'format' : 'iframe',
+                            'height' : 90,
+                            'width' : 728,
+                            'params' : {}
+                          };
+                        </script>
+                        <script data-cfasync="false" src="https://brijmohan.org/22/38226821347a95fd475496381563d5ee"></script>
+                    </div>
                 </div>
 
                 <!-- Hero Slider 16:9 -->
@@ -417,6 +442,21 @@
         </div><!-- ============================================== -->
         <!-- BOTTOM NAVIGATION BAR (5 TABS)                 -->
         <!-- ============================================== -->
+        <div id="jipat-anchor-ad" aria-label="Iklan Anchor">
+            <button id="jipat-anchor-close" type="button" aria-label="Tutup iklan">×</button>
+            <div id="jipat-anchor-ad-content">
+                <script>
+                  atOptions = {
+                    'key' : '4049807fba4823d480049467fa7534eb',
+                    'format' : 'iframe',
+                    'height' : 50,
+                    'width' : 320,
+                    'params' : {}
+                  };
+                </script>
+                <script data-cfasync="false" src="https://brijmohan.org/22/4049807fba4823d480049467fa7534eb"></script>
+            </div>
+        </div>
         <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] h-16 glass border-t border-white/10 z-40 grid grid-cols-5 items-center px-1">
             <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center gap-1 text-brand-500 transition">
                 <i class="fa-solid fa-clapperboard text-lg"></i>
@@ -1405,6 +1445,41 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && isStandalone()) hideBanner();
       });
+    })();
+    </script>
+    <script>
+    (() => {
+      const banner = document.getElementById('jipat-banner-ad');
+      const bannerContent = document.getElementById('jipat-banner-ad-content');
+      const anchor = document.getElementById('jipat-anchor-ad');
+      const close = document.getElementById('jipat-anchor-close');
+      const modal = document.getElementById('video-modal');
+      if (banner && bannerContent) {
+        const fitBanner = () => {
+          const scale = Math.min(1, banner.clientWidth / 728);
+          bannerContent.style.transform = 'translateX(-50%) scale(' + scale + ')';
+          banner.style.height = (90 * scale + 18) + 'px';
+        };
+        fitBanner();
+        window.addEventListener('resize', fitBanner, {passive:true});
+      }
+      if (!anchor || !close) return;
+      const closed = () => {
+        try { return Number(localStorage.getItem('jipat_anchor_ad_closed_until') || 0) > Date.now(); }
+        catch (_) { return false; }
+      };
+      const sync = () => {
+        const playerOpen = modal && !modal.classList.contains('hidden');
+        anchor.style.display = playerOpen || closed() ? 'none' : 'flex';
+      };
+      close.addEventListener('click', () => {
+        try { localStorage.setItem('jipat_anchor_ad_closed_until', String(Date.now() + 24*60*60*1000)); } catch (_) {}
+        anchor.style.display = 'none';
+      });
+      if (modal && 'MutationObserver' in window) {
+        new MutationObserver(sync).observe(modal, {attributes:true, attributeFilter:['class']});
+      }
+      sync();
     })();
     </script>
 </body>
