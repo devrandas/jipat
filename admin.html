@@ -48,7 +48,7 @@
 <section id="page-content" class="page">
 <div class="flex justify-between items-center mb-4"><div><h2 class="text-xl font-extrabold">Konten & Drama</h2><p class="text-sm text-muted">Kelola katalog, kategori, episode, dan impor YouTube.</p></div><button class="primary btn" onclick="openDramaForm()"><i class="fa fa-plus mr-1"></i> Tambah drama</button></div>
 <div class="card p-4"><div class="grid md:grid-cols-4 gap-3"><input class="field md:col-span-2" placeholder="Cari judul drama..."><select class="field"><option>Semua kategori</option><option>CEO</option><option>Romansa</option><option>Balas Dendam</option><option>Kerajaan</option></select><select class="field"><option>Semua status</option><option>Published</option><option>Draft</option></select></div><div class="overflow-x-auto mt-4"><table class="w-full text-left text-xs min-w-[600px]"><thead class="text-muted border-b border-line"><tr><th class="py-3">Judul</th><th>Kategori</th><th>Episode</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="dramaRows"><tr><td colspan="5" class="py-10 text-center text-muted">Memuat katalog dari D1...</td></tr></tbody></table></div></div>
-<div class="grid md:grid-cols-2 gap-4 mt-4"><div class="card p-4"><h3 class="font-bold text-sm mb-2">Impor dari YouTube</h3><input class="field mb-2" placeholder="Channel ID atau @handle"><div class="grid grid-cols-2 gap-2"><input class="field" type="number" min="1" max="1000" value="50"><select class="field"><option>Video panjang</option><option>Shorts</option><option>Semua video</option></select></div><button class="primary btn mt-3" onclick="alert('Impor perlu API server-side agar API key tidak terbuka.')">Mulai impor</button></div><div class="card p-4"><h3 class="font-bold text-sm mb-2">Manajemen kategori</h3><p class="text-xs text-muted">CEO • Romansa • Balas Dendam • Kerajaan • Aksi • Fantasi • Misteri</p><button class="secondary btn mt-4">Kelola kategori</button></div></div>
+<div class="grid md:grid-cols-2 gap-4 mt-4"><div class="card p-4"><h3 class="font-bold text-sm mb-2">Impor dari YouTube</h3><input id="ytChannel" class="field mb-2" placeholder="Channel ID UC... atau @handle"><div class="grid grid-cols-2 gap-2"><input id="ytCount" class="field" type="number" min="1" max="1000" value="50"><select id="ytCategory" class="field"><option value="">Tanpa kategori</option></select></div><button id="ytImportBtn" class="primary btn mt-3" type="button" onclick="importYoutubeChannel()">Mulai impor</button><p id="ytImportStatus" class="text-xs text-muted mt-3" aria-live="polite">Impor aman melalui Cloudflare Worker. Maksimal 1.000 video per proses.</p></div><div class="card p-4"><h3 class="font-bold text-sm mb-2">Manajemen kategori</h3><p class="text-xs text-muted">CEO • Romansa • Balas Dendam • Kerajaan • Aksi • Fantasi • Misteri</p><button class="secondary btn mt-4">Kelola kategori</button></div></div>
 </section>
 <section id="page-users" class="page"><h2 class="text-xl font-extrabold mb-1">Pengguna</h2><p class="text-sm text-muted mb-4">Kelola akun, role, status, dan aktivitas pengguna.</p><div class="card p-5"><div class="grid sm:grid-cols-3 gap-3"><div class="card p-3"><p class="text-muted text-xs">Total akun</p><b class="text-2xl">—</b></div><div class="card p-3"><p class="text-muted text-xs">Aktif</p><b class="text-2xl">—</b></div><div class="card p-3"><p class="text-muted text-xs">Diblokir</p><b class="text-2xl">—</b></div></div><p class="text-xs text-muted text-center py-12">Data pengguna menunggu sistem autentikasi dan database.</p></div></section>
 <section id="page-ads" class="page">
@@ -109,11 +109,23 @@ async function adminRequest(path,method='GET',payload){
  if(!r.ok)throw new Error(d.error||'Permintaan gagal');return d;
 }
 let dramaCategories=[];
+
+async function importYoutubeChannel(){
+ const channel=document.getElementById('ytChannel').value.trim(),count=Math.max(1,Math.min(1000,Number(document.getElementById('ytCount').value)||50)),category=document.getElementById('ytCategory').value,status=document.getElementById('ytImportStatus'),btn=document.getElementById('ytImportBtn');
+ if(!channel){status.textContent='Masukkan Channel ID atau @handle terlebih dahulu.';return}
+ btn.disabled=true;status.textContent='Menghubungkan ke YouTube Data API melalui server...';
+ try{const result=await adminRequest('/admin/youtube/import','POST',{channel,count,category,mode:'long'});status.textContent='Selesai: '+result.imported+' video baru disimpan, '+result.duplicates+' duplikat dilewati. Total ditemukan '+result.found+'.';await loadDramas()}
+ catch(e){status.textContent=e.message;if(e.message.includes('YOUTUBE_API_KEY'))status.textContent='API key belum dipasang. Buka Cloudflare → Workers & Pages → jipat-admin-api → Settings → Variables and Secrets, lalu tambahkan Secret bernama YOUTUBE_API_KEY.'}
+ finally{btn.disabled=false}
+}
+window.importYoutubeChannel=importYoutubeChannel;
+
 async function loadDramas(){
  const body=document.getElementById('dramaRows');if(!body)return;body.innerHTML='<tr><td colspan="5" class="py-8 text-center text-muted">Memuat...</td></tr>';
  try{
   const [d,c]=await Promise.all([adminRequest('/admin/dramas'),adminRequest('/admin/categories')]);
   dramaCategories=c.items||[];
+  const ysel=document.getElementById('ytCategory');if(ysel)ysel.innerHTML='<option value="">Tanpa kategori</option>'+dramaCategories.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>').join('');
   const sel=document.getElementById('dramaCategory');if(sel)sel.innerHTML='<option value="">Tanpa kategori</option>'+dramaCategories.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');
   body.innerHTML=(d.items||[]).length?(d.items||[]).map(x=>'<tr class="border-b border-line"><td class="py-3 pr-3"><b>'+esc(x.title)+'</b><div class="text-[10px] text-muted">'+esc(x.slug)+'</div></td><td>'+esc(x.category_name||'-')+'</td><td>'+Number(x.episode_count||0)+'</td><td><span class="pill">'+esc(x.status)+'</span></td><td><button class="secondary btn" onclick="deleteDrama(\''+esc(x.id)+'\')">Hapus</button></td></tr>').join(''):'<tr><td colspan="5" class="py-10 text-center text-muted">Belum ada drama. Klik Tambah drama untuk memulai.</td></tr>';
  }catch(e){body.innerHTML='<tr><td colspan="5" class="py-8 text-center text-rose-300">'+esc(e.message)+'</td></tr>'}
