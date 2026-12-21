@@ -139,6 +139,9 @@
       .jipat-grid-section{min-width:0}
       .jipat-grid-16{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,auto));grid-auto-columns:34%;gap:10px;overscroll-behavior-x:contain}
       .jipat-grid-916{display:grid;grid-auto-flow:column;grid-template-rows:repeat(8,minmax(0,auto));grid-auto-columns:20%;gap:7px;overscroll-behavior-x:contain}
+      .jipat-grid-5x5{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,auto));grid-auto-columns:32%;gap:8px;overscroll-behavior-x:contain}
+      @media(min-width:640px){.jipat-grid-5x5{grid-auto-columns:24%}}
+      @media(max-width:360px){.jipat-grid-5x5{grid-auto-columns:40%}}
       .jipat-grid-card{min-width:0;cursor:pointer}
       .jipat-grid-card img{display:block;width:100%;height:100%;object-fit:cover}
       .jipat-grid-card .jipat-poster-916{aspect-ratio:9/16;overflow:hidden;border-radius:9px;background:#171923;border:1px solid rgba(255,255,255,.1);position:relative}
@@ -329,7 +332,7 @@
                 <!-- Grid Drama 16:9: 20 kolom horizontal x 5 baris vertikal -->
                 <div class="jipat-grid-section">
                     <div class="flex items-center justify-between mb-2">
-                        <h2 class="text-sm font-bold text-white">Drama Pilihan (20 × 5)</h2>
+                        <h2 class="text-sm font-bold text-white">Drama Pilihan</h2>
                         <span class="text-[10px] text-gray-400">Geser ke samping →</span>
                     </div>
                     <div id="grid-10-col" class="jipat-grid-16 overflow-x-auto no-scrollbar pb-2"></div>
@@ -356,10 +359,20 @@
                     <div id="trending-list" class="space-y-2.5"></div>
                 </div>
 
-                <!-- Slider CEO & Romansa -->
-                <div>
-                    <h2 class="text-sm font-bold text-white mb-2.5">CEO & Romansa Pilihan</h2>
-                    <div id="ceo-slider" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+                <!-- Grid kategori CEO dan Romansa: masing-masing 5 kolom x 5 baris, geser horizontal -->
+                <div class="jipat-grid-section">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-sm font-bold text-white">CEO</h2>
+                        <span class="text-[10px] text-gray-400">Geser ke samping →</span>
+                    </div>
+                    <div id="grid-ceo" class="jipat-grid-5x5 overflow-x-auto no-scrollbar pb-2"></div>
+                </div>
+                <div class="jipat-grid-section">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-sm font-bold text-white">Romansa</h2>
+                        <span class="text-[10px] text-gray-400">Geser ke samping →</span>
+                    </div>
+                    <div id="grid-romansa" class="jipat-grid-5x5 overflow-x-auto no-scrollbar pb-2"></div>
                 </div>
 
                 <!-- Slider Segera Tayang -->
@@ -371,7 +384,7 @@
                 <!-- Grid Drama Portrait 9:16: 20 kolom horizontal x 8 baris vertikal -->
                 <div class="jipat-grid-section">
                     <div class="flex items-center justify-between mb-2">
-                        <h2 class="text-sm font-bold text-white">Populer (20 × 8)</h2>
+                        <h2 class="text-sm font-bold text-white">Populer</h2>
                         <span class="text-[10px] text-gray-400">Geser ke samping →</span>
                     </div>
                     <div id="grid-drama-916" class="jipat-grid-916 overflow-x-auto no-scrollbar pb-2"></div>
@@ -846,14 +859,25 @@
                     </div>`).join('');
             }
 
-            const ceo = document.getElementById('ceo-slider');
-            if (ceo) {
-                ceo.innerHTML = dramas.filter(d => d.category === 'CEO' || d.category === 'Romansa').map(d => `
-                    <div onclick="openVideoModal('${d.id}')" class="min-w-[60%] bg-brand-card rounded-xl overflow-hidden border border-white/5 cursor-pointer">
-                        <img src="${d.thumb169}" alt="${d.title}" class="w-full aspect-video object-cover">
-                        <div class="p-2.5"><h4 class="text-xs font-bold text-white truncate">${d.title}</h4><p class="text-[10px] text-gray-400 mt-0.5">${d.ep} • ⭐ ${d.rating}</p></div>
+            const renderCategoryGrid = (elementId, categoryName) => {
+                const container = document.getElementById(elementId);
+                if (!container) return;
+                const items = dramas.filter(d =>
+                    String(d.category || '').trim().toLowerCase() === categoryName.toLowerCase() &&
+                    (!q || String(d.title || '').toLowerCase().includes(q) || String(d.category || '').toLowerCase().includes(q))
+                ).slice(0, 25);
+                container.innerHTML = items.map(d => `
+                    <div onclick="openVideoModal('${d.id}')" class="jipat-grid-card group" title="${d.title}">
+                        <div class="jipat-poster-169 relative">
+                            <img src="${d.thumb169 || d.thumb916 || ''}" alt="${d.title}" loading="lazy" class="group-hover:scale-105 transition">
+                        </div>
+                        <p class="jipat-card-title">${d.title}</p>
                     </div>`).join('');
-            }
+                const section = container.closest('.jipat-grid-section');
+                if (section) section.classList.toggle('hidden', items.length === 0);
+            };
+            renderCategoryGrid('grid-ceo', 'CEO');
+            renderCategoryGrid('grid-romansa', 'Romansa');
 
             const upcoming = document.getElementById('upcoming-slider');
             if (upcoming) {
