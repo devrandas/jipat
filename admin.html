@@ -44,7 +44,7 @@
 <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
 <div class="card p-4"><div class="flex justify-between text-muted text-xs"><span>Drama aktif</span><i class="fa-solid fa-film"></i></div><p class="text-2xl font-extrabold mt-3">0</p><p class="text-[10px] text-muted mt-1">Belum tersambung ke D1</p></div><div class="card p-4"><div class="flex justify-between text-muted text-xs"><span>Pengguna terdaftar</span><i class="fa-solid fa-users"></i></div><p class="text-2xl font-extrabold mt-3">0</p><p class="text-[10px] text-muted mt-1">Data backend belum tersedia</p></div><div class="card p-4"><div class="flex justify-between text-muted text-xs"><span>Tayangan hari ini</span><i class="fa-solid fa-eye"></i></div><p class="text-2xl font-extrabold mt-3">—</p><p class="text-[10px] text-muted mt-1">Analytics belum terpasang</p></div><div class="card p-4"><div class="flex justify-between text-muted text-xs"><span>Estimasi pendapatan</span><i class="fa-solid fa-wallet"></i></div><p class="text-2xl font-extrabold mt-3">—</p><p class="text-[10px] text-muted mt-1">Hubungkan jaringan iklan</p></div>
 </div>
-<div class="grid xl:grid-cols-3 gap-4"><div class="card p-5 xl:col-span-2"><h3 class="font-bold text-sm">Aktivitas platform</h3><div class="h-48 flex items-center justify-center text-xs text-muted border-b border-line">Grafik analitik akan muncul setelah event tracking terhubung.</div></div><div class="card p-5"><h3 class="font-bold text-sm mb-3">Pemeriksaan sistem</h3><div class="flex justify-between py-3 border-b border-line text-xs"><span>Website publik</span><span class="text-amber-300">Terhubung</span></div><div class="flex justify-between py-3 border-b border-line text-xs"><span>Worker / API</span><span class="text-amber-300">Belum dikonfigurasi</span></div><div class="flex justify-between py-3 border-b border-line text-xs"><span>Cloudflare D1</span><span class="text-amber-300">Belum dikonfigurasi</span></div><div class="flex justify-between py-3 border-b border-line text-xs"><span>Autentikasi admin</span><span class="text-amber-300">Belum dikonfigurasi</span></div><div class="flex justify-between py-3 border-b border-line text-xs"><span>Ad tracking</span><span class="text-amber-300">Belum dikonfigurasi</span></div></div></div>
+<div class="grid xl:grid-cols-3 gap-4"><div class="card p-5 xl:col-span-2"><h3 class="font-bold text-sm">Aktivitas platform</h3><div class="h-48 flex items-center justify-center text-xs text-muted border-b border-line">Grafik analitik akan muncul setelah event tracking terhubung.</div></div><div class="card p-5"><div class="flex items-center justify-between mb-3"><h3 class="font-bold text-sm">Pemeriksaan sistem</h3><button class="secondary btn" type="button" onclick="checkSystemHealth()">Periksa ulang</button></div><div class="flex justify-between py-3 border-b border-line text-xs"><span>Website publik</span><span id="sysPublic" class="text-emerald-300">Terhubung</span></div><div class="flex justify-between py-3 border-b border-line text-xs"><span>Worker / API</span><span id="sysApi" class="text-amber-300">Memeriksa...</span></div><div class="flex justify-between py-3 border-b border-line text-xs"><span>Cloudflare D1</span><span id="sysD1" class="text-amber-300">Memeriksa...</span></div><div class="flex justify-between py-3 border-b border-line text-xs"><span>Autentikasi admin</span><span id="sysAuth" class="text-amber-300">Memeriksa...</span></div><div class="flex justify-between py-3 border-b border-line text-xs"><span>Ad tracking</span><span id="sysAds" class="text-amber-300">Belum aktif</span></div></div></div>
 </section>
 <section id="page-content" class="page">
 <div class="flex justify-between items-center mb-4"><div><h2 class="text-xl font-extrabold">Konten & Drama</h2><p class="text-sm text-muted">Kelola katalog, kategori, episode, dan impor YouTube.</p></div><button class="primary btn" onclick="openDramaForm()"><i class="fa fa-plus mr-1"></i> Tambah drama</button></div>
@@ -113,6 +113,7 @@ const slotForm=document.getElementById('slotForm');
 if(slotForm)slotForm.addEventListener('submit',e=>{e.preventDefault();const val=id=>document.getElementById(id).value;const s={name:val('slotName'),type:val('slotType'),network:val('slotNetwork'),placement:val('slotPlacement'),code:val('slotCode'),status:val('slotStatus'),frequency:val('slotFrequency')};const i=e.target.dataset.edit;if(i==='')slots.push(s);else slots[Number(i)]=s;saveSlots();closeSlot()});
 renderSlots();
 if(location.hash&&titles[location.hash.slice(1)])go(location.hash.slice(1));
+checkSystemHealth();
 const ADMIN_API='https://api.gameforlife.web.id';
 
 
@@ -120,6 +121,15 @@ async function adminRequest(path,method='GET',payload){
  const r=await fetch(ADMIN_API+path,{method,credentials:'include',headers:payload?{'content-type':'application/json'}:{},body:payload?JSON.stringify(payload):undefined});
  const d=await r.json().catch(()=>({error:'Respons server tidak valid'}));
  if(!r.ok)throw new Error([d.error,d.detail].filter(Boolean).join(' — ')||'Permintaan gagal');return d;
+}
+
+async function checkSystemHealth(){
+ const set=(id,label,ok)=>{const el=document.getElementById(id);if(el){el.textContent=label;el.className=ok?'text-emerald-300':'text-rose-300'}};
+ set('sysApi','Memeriksa...',false);set('sysD1','Memeriksa...',false);set('sysAuth','Memeriksa...',false);
+ try{const r=await fetch(ADMIN_API+'/health',{cache:'no-store'});const d=await r.json();const ok=r.ok&&d.ok===true;set('sysApi',ok?'Terhubung':'Tidak terhubung',ok);set('sysD1',ok&&d.database==='connected'?'Terhubung':'Tidak terhubung',ok&&d.database==='connected');}
+ catch(e){set('sysApi','Tidak terhubung',false);set('sysD1','Tidak terhubung',false)}
+ try{const r=await fetch(ADMIN_API+'/me',{credentials:'include',cache:'no-store'});const d=await r.json();set('sysAuth',r.ok&&d.ok?'Aktif':'Sesi tidak valid',r.ok&&d.ok)}
+ catch(e){set('sysAuth','Tidak dapat diperiksa',false)}
 }
 let dramaCategories=[];
 
