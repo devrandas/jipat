@@ -24,6 +24,10 @@
   ],
   "routes": [
     {
+      "src": "^/api/jipat/(.*)$",
+      "dest": "https://api.gameforlife.web.id/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "/$1"
     }
