@@ -2,11 +2,11 @@ const CACHE_NAME = 'jipat-pwa-v4';
 const APP_SHELL = [
   '/',
   '/site.webmanifest',
-  '/brand/favicon.svg',
-  '/brand/jipat-mark.svg',
-  '/brand/icon-192.png',
-  '/brand/icon-512.png',
-  '/brand/splash-screen.svg'
+  '/public/brand/favicon.svg',
+  '/public/brand/jipat-mark.svg',
+  '/public/brand/icon-192.png',
+  '/public/brand/icon-512.png',
+  '/public/brand/splash-screen.svg'
 ];
 
 // Cache each asset independently. A missing optional image must not block
@@ -61,7 +61,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.pathname.startsWith('/brand/') || url.pathname === '/site.webmanifest') {
+  if (url.pathname.startsWith('/public/brand/') || url.pathname === '/site.webmanifest') {
     event.respondWith((async () => {
       const cached = await caches.match(request);
       if (cached) return cached;
