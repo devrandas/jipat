@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CineAsia - Nonton Drama China Pendek</title>
+    
+    <!-- Meta PWA & Theme -->
+    <meta name="theme-color" content="#0a0a0c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Aplikasi PWA Streaming Drama China Pendek Terbaik">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#ff2e63',
+                            600: '#e01e50',
+                            gold: '#f5b942',
+                            dark: '#0a0a0c',
+                            surface: '#16161a',
+                            card: '#1f1f26'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #050507;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .feed-container {
+            scroll-snap-type: y mandatory;
+            height: calc(100vh - 64px);
+            overflow-y: scroll;
+        }
+        .feed-item {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            height: calc(100vh - 64px);
+            position: relative;
+        }
+
+        .glass {
+            background: rgba(22, 22, 26, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .vip-gradient {
+            background: linear-gradient(135deg, #2b2112 0%, #5c3d15 50%, #2b2112 100%);
+            border: 1px solid rgba(245, 185, 66, 0.4);
+        }
+        
+        #app-shell {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #0a0a0c;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-shell">
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] bg-brand-card border border-white/10 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-2xl transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-circle-check text-brand-500"></i>
+            <span id="toast-msg">Notifikasi</span>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- YOUTUBE MODAL PLAYER (FORMAT 9:16)             -->
+        <!-- ============================================== -->
+        <div id="video-modal" class="fixed inset-0 z-50 bg-black hidden flex-col items-center justify-center">
+            <div class="p-4 flex justify-between items-center absolute top-0 left-0 right-0 z-20 bg-gradient-to-b from-black/90 to-transparent">
+                <div class="min-w-0 pr-3">
+                    <h3 id="modal-title" class="text-white font-bold text-base truncate">Judul Drama</h3>
+                    <p id="modal-ep" class="text-xs text-gray-300">Episode 1</p>
+                </div>
+                <button onclick="closeVideoModal()" class="w-10 h-10 rounded-full bg-white/15 backdrop-blur text-white flex items-center justify-center shrink-0 hover:bg-white/25 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <!-- Kontainer Video 9:16 Vertikal Penuh -->
+            <div class="w-full max-w-[420px] aspect-[9/16] max-h-[82vh] bg-black relative overflow-hidden rounded-2xl shadow-2xl border border-white/10 flex items-center justify-center">
+                <iframe id="modal-iframe" class="w-full h-full border-0" src=""
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+                <!-- Rail Aksi TikTok di Modal Player (Tanpa background putih, hanya ikon) -->
+                <div class="absolute right-2.5 bottom-16 z-20 flex flex-col items-center gap-4">
+                    <button id="modal-like-btn" onclick="toggleLikeCurrentModal()" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                        <i id="modal-like-icon" class="fa-regular fa-heart text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                        <span id="modal-like-count" class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">206 rb</span>
+                    </button>
+                    <button onclick="openCommentsDrawer(currentModalDramaId)" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                        <i class="fa-regular fa-comment-dots text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                        <span id="modal-comment-count" class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">2.029</span>
+                    </button>
+                    <button id="modal-save-rail-btn" onclick="toggleSaveCurrentModal()" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                        <i id="modal-save-icon" class="fa-regular fa-bookmark text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                        <span id="modal-save-label" class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">Simpan</span>
+                    </button>
+                    <button onclick="shareDrama(currentModalDramaId)" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                        <i class="fa-solid fa-share text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                        <span class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">Bagikan</span>
+                    </button>
+                    <button onclick="toggleRepostCurrentModal()" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                        <i id="modal-repost-icon" class="fa-solid fa-repeat text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                        <span id="modal-repost-count" class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">14</span>
+                    </button>
+                </div>
+            </div>
+            <div class="w-full max-w-[420px] p-4 flex items-center justify-between gap-3">
+                <button id="modal-save-btn" onclick="toggleSaveCurrentModal()" class="flex items-center gap-2 bg-brand-card px-4 py-2.5 rounded-full text-sm font-medium border border-white/10">
+                    <i class="fa-regular fa-bookmark"></i> Simpan Drama
+                </button>
+                <button onclick="showToast('Melanjutkan ke episode berikutnya...')" class="bg-brand-500 hover:bg-brand-600 text-white px-5 py-2.5 rounded-full text-sm font-bold transition">
+                    Ep Berikutnya <i class="fa-solid fa-forward-step ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- DRAWER KOMENTAR ALA TIKTOK                      -->
+        <!-- ============================================== -->
+        <div id="comments-drawer" class="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm hidden flex-col justify-end">
+            <div class="w-full max-w-[480px] mx-auto bg-brand-surface border-t border-white/10 rounded-t-3xl max-h-[70vh] flex flex-col overflow-hidden">
+                <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+                    <h3 id="comments-title" class="text-sm font-extrabold">Komentar (2.029)</h3>
+                    <button onclick="closeCommentsDrawer()" class="w-8 h-8 rounded-full bg-white/10 text-gray-300 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="comments-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+                <form onsubmit="submitComment(event)" class="p-3 border-t border-white/10 bg-brand-card flex items-center gap-2">
+                    <input id="comment-input" type="text" required placeholder="Tambahkan komentar..." class="flex-1 bg-brand-dark border border-white/10 rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-brand-500">
+                    <button type="submit" class="px-4 py-2 rounded-full bg-brand-500 text-white text-xs font-bold">Kirim</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MAIN TABS CONTENT                              -->
+        <!-- ============================================== -->
+        <main class="pb-20">
+            <!-- TAB 1: CUPLIKAN (9:16 AUTOPLAY) -->
+            <section id="tab-home" class="tab-content block">
+                <div id="shorts-feed" class="feed-container no-scrollbar"></div>
+            </section>
+
+            <!-- TAB 2: DISCOVER -->
+            <section id="tab-discover" class="tab-content hidden px-4 pt-4 space-y-5">
+                <div class="sticky top-0 z-20 bg-brand-dark/95 backdrop-blur pb-2 space-y-2.5">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                        <input id="search-input" oninput="handleSearch(this.value)" type="text" placeholder="Cari drama China, CEO, kerajaan..." class="w-full bg-brand-card border border-white/10 rounded-full pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+
+                <!-- Hero Slider 16:9 -->
+                <div id="hero-slider" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory"></div>
+
+                <!-- Grid Kecil 16:9 - 20 Kolom Geser Samping -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-sm font-bold text-white">Grid Drama 16:9 (20 Kolom)</h2>
+                        <span class="text-[10px] text-gray-400">Geser ke samping →</span>
+                    </div>
+                    <div id="grid-10-col" class="grid grid-flow-col grid-rows-2 auto-cols-[34%] gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+
+                <!-- Trending List -->
+                <div>
+                    <h2 class="text-sm font-bold text-white mb-2.5">Drama Trending</h2>
+                    <div id="trending-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Slider CEO & Romansa -->
+                <div>
+                    <h2 class="text-sm font-bold text-white mb-2.5">CEO & Romansa Pilihan</h2>
+                    <div id="ceo-slider" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+
+                <!-- Slider Segera Tayang -->
+                <div>
+                    <h2 class="text-sm font-bold text-white mb-2.5">Segera Tayang</h2>
+                    <div id="upcoming-slider" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
+                </div>
+            </section>
+
+            <!-- TAB 3: TERSIMPAN -->
+            <section id="tab-saved" class="tab-content hidden pt-4">
+                <div class="px-4 mb-2 flex items-center justify-between">
+                    <h1 class="text-lg font-extrabold">Koleksi Saya</h1>
+                    <span class="text-xs text-gray-400"><span id="saved-count">0</span> drama</span>
+                </div>
+                <div class="flex border-b border-white/10 mb-3">
+                    <button id="btn-sub-bookmark" onclick="toggleSavedSubTab('bookmark')" class="flex-1 py-3 text-sm font-bold text-brand-500 border-b-2 border-brand-500">Tersimpan</button>
+                    <button id="btn-sub-history" onclick="toggleSavedSubTab('history')" class="flex-1 py-3 text-sm font-medium text-gray-400">Riwayat</button>
+                </div>
+                <div id="saved-list" class="px-4 grid grid-cols-2 gap-3"></div>
+            </section>
+
+            <!-- TAB 4: POIN & HADIAH -->
+            <section id="tab-points" class="tab-content hidden px-4 pt-4 space-y-4">
+                <div class="vip-gradient rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-brand-gold/90 font-semibold">Saldo Koin Gratis</p>
+                        <p id="coin-balance" class="text-3xl font-extrabold text-white mt-0.5">1.250</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-brand-gold/20 flex items-center justify-center text-brand-gold text-2xl">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                </div>
+
+                <div class="bg-brand-card border border-white/10 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold">Check-in Harian</h2>
+                        <span class="text-[11px] text-brand-gold">Hari ke-3</span>
+                    </div>
+                    <div id="checkin-days" class="grid grid-cols-7 gap-1.5"></div>
+                    <button id="btn-checkin" onclick="handleCheckIn()" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm transition">
+                        Klaim +50 Koin Sekarang
+                    </button>
+                </div>
+
+                <div class="bg-brand-card border border-white/10 rounded-2xl p-4 space-y-3">
+                    <h2 class="text-sm font-bold">Misi Harian</h2>
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-semibold">Tonton 1 Video Panjang</p>
+                            <p class="text-[10px] text-gray-400">+100 Koin bonus</p>
+                        </div>
+                        <button onclick="claimMission(100, this)" class="bg-brand-500 text-white text-xs font-bold px-3.5 py-2 rounded-full">Klaim</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: PROFIL -->
+            <section id="tab-profile" class="tab-content hidden px-4 pt-5 space-y-4">
+                <div class="bg-brand-card border border-white/10 rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-14 h-14 rounded-2xl vip-gradient flex items-center justify-center text-brand-gold text-2xl shrink-0">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h1 class="text-base font-extrabold text-white truncate">Tamu (Belum Login)</h1>
+                        <p class="text-xs text-gray-400 truncate">Masuk dengan Gmail untuk sinkronisasi</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-brand-card border border-white/10 rounded-2xl p-3.5">
+                        <p class="text-[11px] text-gray-400">Koin Saya</p>
+                        <p id="profile-coins" class="text-xl font-extrabold text-brand-gold mt-0.5">1.250</p>
+                    </div>
+                    <div class="bg-brand-card border border-white/10 rounded-2xl p-3.5">
+                        <p class="text-[11px] text-gray-400">Drama Tersimpan</p>
+                        <p id="profile-saved" class="text-xl font-extrabold text-white mt-0.5">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-brand-card border border-white/10 rounded-2xl divide-y divide-white/5 overflow-hidden">
+                    <button onclick="openAuthModal()" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <i id="profile-auth-icon" class="fa-solid fa-right-to-bracket text-brand-500 w-5 text-center"></i>
+                            <span id="profile-auth-text" class="text-sm font-medium text-brand-500">Masuk / Daftar (Gmail)</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                    </button>
+                    <button id="profile-admin-btn" onclick="openAdminPanel()" class="hidden w-full px-4 py-3.5 items-center justify-between hover:bg-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-shield-halved text-brand-gold w-5 text-center"></i>
+                            <span class="text-sm font-bold text-brand-gold">Buka Admin Panel</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-gray-500"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- ============================================== -->
+        <!-- AUTH MODAL (GMAIL LOGIN / REGISTER & ADMIN)    -->
+        <!-- ============================================== -->
+        <div id="auth-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur hidden items-center justify-center p-4">
+            <div class="w-full max-w-[380px] bg-brand-surface border border-white/10 rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold">Akun CineAsia</h2>
+                    <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-white/10 text-gray-300 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1 bg-brand-card p-1 rounded-xl border border-white/10">
+                    <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 text-xs font-bold rounded-lg bg-brand-500 text-white transition">Login</button>
+                    <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 text-xs font-semibold rounded-lg text-gray-400 hover:text-white transition">Register</button>
+                </div>
+
+                <form id="form-login" onsubmit="handleLoginSubmit(event)" class="space-y-3">
+                    <input id="login-email" type="email" required placeholder="nama@gmail.com" class="w-full bg-brand-card border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <input id="login-password" type="password" required placeholder="Password" class="w-full bg-brand-card border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm transition">Masuk Sekarang</button>
+                </form>
+
+                <form id="form-register" onsubmit="handleRegisterSubmit(event)" class="space-y-3 hidden">
+                    <input id="reg-name" type="text" required placeholder="Nama Lengkap" class="w-full bg-brand-card border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <input id="reg-email" type="email" required placeholder="akunbaru@gmail.com" class="w-full bg-brand-card border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <input id="reg-password" type="password" required placeholder="Buat Password" class="w-full bg-brand-card border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm transition">Daftar Gmail</button>
+                </form>
+
+                <div class="pt-2 border-t border-white/10 space-y-2">
+                    <button onclick="loginWithGoogleSim()" class="w-full py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-google"></i> Masuk Cepat dengan Gmail
+                    </button>
+                    <button onclick="fillDefaultAdmin()" class="w-full py-2 rounded-xl bg-brand-gold/15 border border-brand-gold/40 text-brand-gold font-bold text-xs">
+                        Login Default Admin (Sementara)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- ADMIN PANEL (SIDEBAR LAYOUT)                   -->
+        <!-- ============================================== -->
+        <div id="admin-panel" class="fixed inset-0 z-50 bg-brand-dark hidden flex-row">
+            <aside class="w-24 bg-brand-surface border-r border-white/10 p-2 flex flex-col gap-2 shrink-0">
+                <div class="text-center py-2 border-b border-white/10">
+                    <p class="text-[10px] font-extrabold text-brand-gold">ADMIN</p>
+                </div>
+                <button id="adm-tab-stats" onclick="switchAdminTab('stats')" class="adm-tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[10px] font-bold bg-brand-500 text-white transition">
+                    <i class="fa-solid fa-chart-line"></i><span>Analitik</span>
+                </button>
+                <button id="adm-tab-link" onclick="switchAdminTab('link')" class="adm-tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[10px] font-semibold text-gray-400 hover:bg-white/5 transition">
+                    <i class="fa-solid fa-link"></i><span>Link Gen</span>
+                </button>
+                <button id="adm-tab-channel" onclick="switchAdminTab('channel')" class="adm-tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[10px] font-semibold text-gray-400 hover:bg-white/5 transition">
+                    <i class="fa-brands fa-youtube"></i><span>Channel</span>
+                </button>
+                <button id="adm-tab-manage" onclick="switchAdminTab('manage')" class="adm-tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[10px] font-semibold text-gray-400 hover:bg-white/5 transition">
+                    <i class="fa-solid fa-film"></i><span>Kelola</span>
+                </button>
+                <button id="adm-tab-settings" onclick="switchAdminTab('settings')" class="adm-tab-btn mt-auto flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[10px] font-semibold text-gray-400 hover:bg-white/5 transition">
+                    <i class="fa-solid fa-gear"></i><span>API/Web</span>
+                </button>
+            </aside>
+
+            <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+                <header class="px-4 py-3 border-b border-white/10 bg-brand-surface flex items-center justify-between">
+                    <h2 class="text-sm font-extrabold">Dashboard Admin CineAsia</h2>
+                    <button onclick="closeAdminPanel()" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold">Tutup</button>
+                </header>
+
+                <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                    <!-- Analitik -->
+                    <div id="adm-section-stats" class="adm-section space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-brand-card border border-white/10 rounded-xl p-3">
+                                <p class="text-[11px] text-gray-400">Total Drama</p>
+                                <p id="adm-stat-dramas" class="text-2xl font-extrabold text-brand-500 mt-1">0</p>
+                            </div>
+                            <div class="bg-brand-card border border-white/10 rounded-xl p-3">
+                                <p class="text-[11px] text-gray-400">Channel Target</p>
+                                <p class="text-xs font-bold text-brand-gold mt-2">@1.18-tg9we, @Tokofilmcina</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Link Generate -->
+                    <div id="adm-section-link" class="adm-section hidden space-y-3">
+                        <div class="flex gap-2">
+                            <input id="adm-link-url" type="text" placeholder="Tempel URL / ID YouTube" class="flex-1 bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                            <button onclick="parseYouTubeLink()" class="px-3 py-2 rounded-xl bg-white/10 text-xs font-bold">Cek</button>
+                        </div>
+                        <div id="adm-link-preview" class="hidden bg-brand-card border border-white/10 rounded-xl p-2.5 flex items-center gap-3">
+                            <img id="adm-link-thumb" class="w-20 aspect-video rounded-lg object-cover">
+                            <p class="text-xs">Video ID: <span id="adm-link-id" class="font-bold text-brand-gold"></span></p>
+                        </div>
+                        <input id="adm-link-title" type="text" placeholder="Judul Drama" class="w-full bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="adm-link-cat" class="bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                                <option>CEO</option><option>Romansa</option><option>Balas Dendam</option><option>Kerajaan</option>
+                            </select>
+                            <input id="adm-link-ep" type="text" placeholder="Full Movie" class="bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <textarea id="adm-link-desc" rows="2" placeholder="Deskripsi singkat" class="w-full bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs"></textarea>
+                        <button onclick="addDramaFromLink()" class="w-full py-2.5 rounded-xl bg-brand-500 text-white font-bold text-xs">Simpan ke Katalog</button>
+                    </div>
+
+                    <!-- Channel Generate -->
+                    <div id="adm-section-channel" class="adm-section hidden space-y-3">
+                        <input id="adm-chan-input" type="text" value="@1.18-tg9we" placeholder="@handle atau UC..." class="w-full bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="adm-chan-count" type="number" value="50" min="1" max="1000" class="bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                            <select id="adm-chan-cat" class="bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                                <option>CEO</option><option>Romansa</option><option>Balas Dendam</option><option>Kerajaan</option>
+                            </select>
+                        </div>
+                        <button onclick="generateFromChannel()" class="w-full py-2.5 rounded-xl bg-brand-500 text-white font-bold text-xs">Generate Video Panjang (Non-Shorts)</button>
+                        <p id="adm-chan-status" class="hidden text-xs text-emerald-400 bg-brand-card border border-white/10 rounded-xl p-3"></p>
+                    </div>
+
+                    <!-- Kelola Drama -->
+                    <div id="adm-section-manage" class="adm-section hidden space-y-3">
+                        <input id="adm-manage-search" oninput="renderAdminDramaList(this.value)" type="text" placeholder="Cari drama..." class="w-full bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                        <div id="adm-drama-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Pengaturan API & Web -->
+                    <div id="adm-section-settings" class="adm-section hidden space-y-3">
+                        <input id="adm-set-name" type="text" value="CineAsia" placeholder="Nama Aplikasi" class="w-full bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                        <input id="adm-set-apikey" type="text" placeholder="YouTube Data API v3 Key" class="w-full bg-brand-card border border-white/10 rounded-xl px-3 py-2 text-xs">
+                        <button onclick="saveAdminSettings()" class="w-full py-2.5 rounded-xl bg-brand-gold text-black font-bold text-xs">Simpan Pengaturan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- BOTTOM NAVIGATION BAR (5 TABS)                 -->
+        <!-- ============================================== -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] h-16 glass border-t border-white/10 z-40 grid grid-cols-5 items-center px-1">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center gap-1 text-brand-500 transition">
+                <i class="fa-solid fa-clapperboard text-lg"></i>
+                <span class="text-[10px] font-semibold">Cuplikan</span>
+            </button>
+            <button onclick="switchTab('discover')" id="nav-discover" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-white transition">
+                <i class="fa-solid fa-compass text-lg"></i>
+                <span class="text-[10px] font-medium">Discover</span>
+            </button>
+            <button onclick="switchTab('saved')" id="nav-saved" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-white transition">
+                <i class="fa-solid fa-bookmark text-lg"></i>
+                <span class="text-[10px] font-medium">Tersimpan</span>
+            </button>
+            <button onclick="switchTab('points')" id="nav-points" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-white transition">
+                <div class="relative">
+                    <i class="fa-solid fa-gift text-lg"></i>
+                    <span class="absolute -top-1 -right-1.5 w-2 h-2 bg-brand-500 rounded-full"></span>
+                </div>
+                <span class="text-[10px] font-medium">Poin</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-400 hover:text-white transition">
+                <i class="fa-solid fa-user text-lg"></i>
+                <span class="text-[10px] font-medium">Profil</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        const TARGET_CHANNELS = ['@1.18-tg9we', '@Tokofilmcina'];
+        let dramas = [
+            { id: 'c1', title: 'Drama China Full Movie - @1.18-tg9we #1', category: 'CEO', ep: 'Full Movie', views: '1.2M', rating: '9.8', youtubeId: 'aqz-KE-bpKQ', desc: 'Tonton video panjang pilihan langsung dari channel @1.18-tg9we (Non-Shorts).', thumb169: 'https://placehold.co/640x360/2b1019/ff2e63?text=%401.18-tg9we+Full+1', thumb916: 'https://placehold.co/360x640/2b1019/ff2e63?text=Full+Movie+1' },
+            { id: 'c2', title: 'Kisah Romansa Miliarder - @Tokofilmcina #1', category: 'Romansa', ep: 'Full Movie', views: '980K', rating: '9.7', youtubeId: 'ScMzIvxBSi4', desc: 'Koleksi video panjang drama China sub Indo dari channel @Tokofilmcina.', thumb169: 'https://placehold.co/640x360/162447/4facfe?text=%40Tokofilmcina+Full+1', thumb916: 'https://placehold.co/360x640/162447/4facfe?text=Tokofilmcina+1' },
+            { id: 'c3', title: 'Balas Dendam Sang Pewaris - @1.18-tg9we #2', category: 'Balas Dendam', ep: 'Full Movie', views: '2.1M', rating: '9.9', youtubeId: 'YE7VzlLtp-4', desc: 'Video panjang non-Shorts dari channel @1.18-tg9we.', thumb169: 'https://placehold.co/640x360/2d1e12/f5b942?text=%401.18-tg9we+Full+2', thumb916: 'https://placehold.co/360x640/2d1e12/f5b942?text=Full+Movie+2' },
+            { id: 'c4', title: 'Cinta Rahasia Istana - @Tokofilmcina #2', category: 'Kerajaan', ep: 'Full Movie', views: '1.5M', rating: '9.8', youtubeId: 'tgbNymZ7vqY', desc: 'Drama kolosal durasi panjang dari @Tokofilmcina.', thumb169: 'https://placehold.co/640x360/1a2f23/34d399?text=%40Tokofilmcina+Full+2', thumb916: 'https://placehold.co/360x640/1a2f23/34d399?text=Tokofilmcina+2' }
+        ];
+
+        const categories = ['Semua', 'CEO', 'Romansa', 'Balas Dendam', 'Kerajaan', 'Aksi', 'Fantasi', 'Misteri'];
+        const DEFAULT_ADMIN = { name: 'Admin CineAsia', email: 'admin@gmail.com', password: 'admin123', role: 'ADMIN' };
+
+        let savedIds = ['c1', 'c2'];
+        let likedIds = [];
+        let repostedIds = [];
+        let dramaComments = {
+            c1: [
+                { user: 'Sinta_Drama', text: 'Alurnya bikin nagih banget, ep full-nya keren!' },
+                { user: 'Rizky99', text: 'Akhirnya ada drama China panjang yang gampang ditonton.' }
+            ],
+            c2: [
+                { user: 'MayaCinta', text: 'Chemistry pemainnya dapet banget.' }
+            ]
+        };
+        let coinBalance = 1250;
+        let currentModalDramaId = null;
+        let activeCommentDramaId = null;
+        let activeCategory = 'Semua';
+        let checkedInToday = false;
+        let currentUser = null;
+        let toastTimer;
+
+        window.onload = function() {
+            const savedUser = localStorage.getItem('cineasia_user');
+            if (savedUser) currentUser = JSON.parse(savedUser);
+            const savedApiKey = localStorage.getItem('cineasia_yt_apikey');
+            if (savedApiKey && document.getElementById('adm-set-apikey')) {
+                document.getElementById('adm-set-apikey').value = savedApiKey;
+            }
+            updateProfileUI();
+            renderShortsFeed();
+            renderCategories();
+            renderDiscoverSections();
+            renderSavedList();
+            renderCheckInDays();
+            updateCounters();
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => { el.classList.add('hidden'); el.classList.remove('block'); });
+            const activeTab = document.getElementById(`tab-${tabId}`);
+            if (activeTab) { activeTab.classList.remove('hidden'); activeTab.classList.add('block'); }
+            document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('text-brand-500'); btn.classList.add('text-gray-400'); });
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) { activeBtn.classList.remove('text-gray-400'); activeBtn.classList.add('text-brand-500'); }
+            window.scrollTo(0, 0);
+        }
+
+        function renderShortsFeed() {
+            const container = document.getElementById('shorts-feed');
+            if (!container) return;
+            container.innerHTML = dramas.map((d, i) => {
+                const isSaved = savedIds.includes(d.id);
+                const isLiked = likedIds.includes(d.id);
+                const isReposted = repostedIds.includes(d.id);
+                const commentCount = getCommentCount(d.id);
+                const repostCount = getRepostCount(d.id);
+                return `
+                <div class="feed-item w-full bg-black flex items-center justify-center relative overflow-hidden">
+                    <div class="w-full h-full max-w-[480px] relative bg-black flex items-center justify-center">
+                        <iframe class="w-full h-full border-0"
+                            src="https://www.youtube.com/embed/${d.youtubeId}?autoplay=${i === 0 ? 1 : 0}&mute=1&playsinline=1&loop=1&playlist=${d.youtubeId}&controls=1&modestbranding=1&rel=0&iv_load_policy=3"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                    </div>
+                    <div class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none"></div>
+                    <div class="absolute right-3 bottom-24 z-10 flex flex-col items-center gap-4">
+                        <button onclick="toggleLike('${d.id}')" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                            <i class="fa-${isLiked ? 'solid text-rose-500' : 'regular text-white'} fa-heart text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                            <span class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">${formatLikeCount(d.id, isLiked)}</span>
+                        </button>
+                        <button onclick="openCommentsDrawer('${d.id}')" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                            <i class="fa-regular fa-comment-dots text-2xl text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                            <span class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">${commentCount}</span>
+                        </button>
+                        <button onclick="toggleSave('${d.id}')" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                            <i class="fa-${isSaved ? 'solid text-brand-500' : 'regular text-white'} fa-bookmark text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                            <span class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">${isSaved ? 'Tersimpan' : 'Simpan'}</span>
+                        </button>
+                        <button onclick="shareDrama('${d.id}')" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                            <i class="fa-solid fa-share text-2xl text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                            <span class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">Bagikan</span>
+                        </button>
+                        <button onclick="toggleRepost('${d.id}')" class="flex flex-col items-center gap-1 text-white active:scale-90 transition">
+                            <i class="fa-solid fa-repeat text-2xl ${isReposted ? 'text-brand-gold' : 'text-white'} drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"></i>
+                            <span class="text-[11px] font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">${repostCount}</span>
+                        </button>
+                    </div>
+                    <div class="absolute left-4 right-20 bottom-6 z-10 pointer-events-auto">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="bg-brand-500 text-white text-[10px] font-bold px-2 py-0.5 rounded">${d.category}</span>
+                            <span class="text-xs text-gray-300 font-medium">${d.ep} • ⭐ ${d.rating}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white leading-tight">${d.title}</h3>
+                        <p class="text-xs text-gray-300 mt-1 line-clamp-2">${d.desc}</p>
+                        <button onclick="openVideoModal('${d.id}')" class="mt-3 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-lg">
+                            <i class="fa-solid fa-play"></i> Putar 9:16 Full
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('category-pills');
+            if (!container) return;
+            container.innerHTML = categories.map(cat => `
+                <button onclick="selectCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${activeCategory === cat ? 'bg-brand-500 text-white' : 'bg-brand-card text-gray-300 border border-white/10'}">${cat}</button>
+            `).join('');
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategories();
+            renderDiscoverSections(document.getElementById('search-input')?.value || '');
+        }
+
+        function handleSearch(query) { renderDiscoverSections(query); }
+
+        function renderDiscoverSections(searchQuery = '') {
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = dramas.filter(d => (activeCategory === 'Semua' || d.category === activeCategory) && (!q || d.title.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)));
+
+            const hero = document.getElementById('hero-slider');
+            if (hero) {
+                hero.innerHTML = (filtered.length ? filtered : dramas).slice(0, 5).map(d => `
+                    <div onclick="openVideoModal('${d.id}')" class="min-w-[85%] snap-center rounded-2xl overflow-hidden bg-brand-card border border-white/10 cursor-pointer relative">
+                        <div class="aspect-video relative">
+                            <img src="${d.thumb169}" alt="${d.title}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
+                            <span class="absolute top-2.5 left-2.5 bg-brand-500 text-white text-[10px] font-bold px-2 py-0.5 rounded">${d.category}</span>
+                            <div class="absolute bottom-3 left-3 right-3">
+                                <h3 class="font-bold text-sm text-white truncate">${d.title}</h3>
+                                <p class="text-[11px] text-gray-300 truncate">${d.ep} • ${d.views} tayangan</p>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            }
+
+            const grid10 = document.getElementById('grid-10-col');
+            if (grid10) {
+                const items = Array.from({ length: 20 }, (_, i) => dramas[i % dramas.length]);
+                grid10.innerHTML = items.map((d, idx) => `
+                    <div onclick="openVideoModal('${d.id}')" class="cursor-pointer group">
+                        <div class="aspect-video rounded-xl overflow-hidden bg-brand-card border border-white/10 relative">
+                            <img src="${d.thumb169}" alt="${d.title}" class="w-full h-full object-cover group-hover:scale-105 transition">
+                            <span class="absolute top-1 left-1 bg-black/75 text-white text-[8px] font-bold px-1 rounded">#${idx + 1}</span>
+                            <span class="absolute bottom-1 right-1 bg-brand-500/90 text-white text-[8px] font-bold px-1 rounded">Full</span>
+                        </div>
+                        <p class="text-[10px] font-medium text-gray-200 mt-1 line-clamp-1 leading-tight">${d.title}</p>
+                    </div>`).join('');
+            }
+
+            const trending = document.getElementById('trending-list');
+            if (trending) {
+                trending.innerHTML = (filtered.length ? filtered : dramas).slice(0, 6).map((d, idx) => `
+                    <div onclick="openVideoModal('${d.id}')" class="flex items-center gap-3 bg-brand-card p-2 rounded-xl border border-white/5 cursor-pointer hover:bg-white/5 transition">
+                        <span class="w-6 text-center font-extrabold text-base ${idx < 3 ? 'text-brand-gold' : 'text-gray-500'}">${idx + 1}</span>
+                        <img src="${d.thumb169}" alt="${d.title}" class="w-28 aspect-video rounded-lg object-cover shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-sm font-bold text-white truncate">${d.title}</h3>
+                            <p class="text-[11px] text-gray-400 mt-0.5">${d.category} • ${d.ep}</p>
+                            <p class="text-[10px] text-emerald-400 mt-1"><i class="fa-solid fa-fire mr-1"></i>${d.views} tayangan</p>
+                        </div>
+                    </div>`).join('');
+            }
+
+            const ceo = document.getElementById('ceo-slider');
+            if (ceo) {
+                ceo.innerHTML = dramas.filter(d => d.category === 'CEO' || d.category === 'Romansa').map(d => `
+                    <div onclick="openVideoModal('${d.id}')" class="min-w-[60%] bg-brand-card rounded-xl overflow-hidden border border-white/5 cursor-pointer">
+                        <img src="${d.thumb169}" alt="${d.title}" class="w-full aspect-video object-cover">
+                        <div class="p-2.5"><h4 class="text-xs font-bold text-white truncate">${d.title}</h4><p class="text-[10px] text-gray-400 mt-0.5">${d.ep} • ⭐ ${d.rating}</p></div>
+                    </div>`).join('');
+            }
+
+            const upcoming = document.getElementById('upcoming-slider');
+            if (upcoming) {
+                upcoming.innerHTML = dramas.slice(4, 9).map(d => `
+                    <div class="min-w-[44%] bg-brand-card rounded-xl overflow-hidden border border-white/5">
+                        <div class="aspect-video relative"><img src="${d.thumb169}" alt="${d.title}" class="w-full h-full object-cover opacity-80"><span class="absolute bottom-1.5 left-1.5 bg-sky-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Segera</span></div>
+                        <div class="p-2 flex items-center justify-between gap-1"><p class="text-[11px] font-semibold truncate">${d.title}</p><button onclick="showToast('Pengingat diaktifkan')" class="text-brand-gold text-xs"><i class="fa-regular fa-bell"></i></button></div>
+                    </div>`).join('');
+            }
+        }
+
+        function toggleSave(id) {
+            if (savedIds.includes(id)) { savedIds = savedIds.filter(x => x !== id); showToast('Dihapus dari daftar tersimpan'); }
+            else { savedIds.push(id); showToast('Berhasil disimpan ke Koleksi!'); }
+            updateCounters(); renderShortsFeed(); renderSavedList();
+            if (currentModalDramaId === id) updateModalSaveBtn();
+        }
+
+        function toggleSavedSubTab(mode) {
+            const btnB = document.getElementById('btn-sub-bookmark');
+            const btnH = document.getElementById('btn-sub-history');
+            if (mode === 'bookmark') {
+                btnB.className = 'flex-1 py-3 text-sm font-bold text-brand-500 border-b-2 border-brand-500';
+                btnH.className = 'flex-1 py-3 text-sm font-medium text-gray-400';
+                renderSavedList(false);
+            } else {
+                btnH.className = 'flex-1 py-3 text-sm font-bold text-brand-500 border-b-2 border-brand-500';
+                btnB.className = 'flex-1 py-3 text-sm font-medium text-gray-400';
+                renderSavedList(true);
+            }
+        }
+
+        function renderSavedList(isHistory = false) {
+            const container = document.getElementById('saved-list');
+            if (!container) return;
+            const list = isHistory ? dramas.slice(0, 4) : dramas.filter(d => savedIds.includes(d.id));
+            if (!list.length) { container.innerHTML = `<div class="col-span-2 text-center py-12 text-gray-400 text-sm">Belum ada drama tersimpan.</div>`; return; }
+            container.innerHTML = list.map(d => `
+                <div onclick="openVideoModal('${d.id}')" class="bg-brand-card rounded-xl overflow-hidden border border-white/5 cursor-pointer">
+                    <div class="aspect-video relative"><img src="${d.thumb169}" alt="${d.title}" class="w-full h-full object-cover"><span class="absolute bottom-1.5 right-1.5 bg-black/70 text-[10px] px-1.5 py-0.5 rounded">${d.ep}</span></div>
+                    <div class="p-2.5"><h3 class="text-xs font-bold text-white truncate">${d.title}</h3><p class="text-[10px] text-gray-400 mt-0.5">${d.category} • ⭐ ${d.rating}</p></div>
+                </div>`).join('');
+        }
+
+        function renderCheckInDays() {
+            const container = document.getElementById('checkin-days');
+            if (!container) return;
+            const rewards = [10, 20, 50, 30, 40, 60, 150];
+            container.innerHTML = rewards.map((r, i) => {
+                const done = i < 2 || (i === 2 && checkedInToday);
+                return `<div class="rounded-xl p-1.5 text-center border ${done ? 'bg-brand-gold/20 border-brand-gold/50 text-brand-gold' : i === 2 ? 'bg-brand-500/20 border-brand-500 text-white' : 'bg-black/30 border-white/5 text-gray-400'}"><p class="text-[9px]">H${i+1}</p><p class="text-[11px] font-bold mt-0.5">+${r}</p></div>`;
+            }).join('');
+        }
+
+        function handleCheckIn() {
+            if (checkedInToday) return showToast('Anda sudah check-in hari ini!');
+            checkedInToday = true; coinBalance += 50; updateCounters(); renderCheckInDays();
+            const btn = document.getElementById('btn-checkin');
+            if (btn) { btn.innerText = 'Sudah Diklaim Hari Ini'; btn.className = 'w-full py-2.5 rounded-xl bg-white/10 text-gray-400 font-bold text-sm cursor-not-allowed'; }
+            showToast('+50 Koin berhasil diklaim!');
+        }
+
+        function claimMission(amount, btn) {
+            coinBalance += amount; updateCounters(); btn.innerText = 'Selesai'; btn.disabled = true;
+            btn.className = 'bg-white/10 text-gray-400 text-xs font-semibold px-3.5 py-2 rounded-full';
+            showToast(`+${amount} Koin berhasil diklaim!`);
+        }
+
+        function updateCounters() {
+            const fmt = coinBalance.toLocaleString('id-ID');
+            if (document.getElementById('coin-balance')) document.getElementById('coin-balance').innerText = fmt;
+            if (document.getElementById('profile-coins')) document.getElementById('profile-coins').innerText = fmt;
+            if (document.getElementById('saved-count')) document.getElementById('saved-count').innerText = savedIds.length;
+            if (document.getElementById('profile-saved')) document.getElementById('profile-saved').innerText = savedIds.length;
+        }
+
+        function openVideoModal(id) {
+            const drama = dramas.find(d => d.id === id);
+            if (!drama) return;
+            currentModalDramaId = id;
+            document.getElementById('modal-title').innerText = drama.title;
+            document.getElementById('modal-ep').innerText = `${drama.ep} • ${drama.category}`;
+            document.getElementById('modal-iframe').src = `https://www.youtube.com/embed/${drama.youtubeId}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`;
+            updateModalSaveBtn();
+            document.getElementById('video-modal').classList.remove('hidden');
+            document.getElementById('video-modal').classList.add('flex');
+        }
+
+        function closeVideoModal() {
+            document.getElementById('modal-iframe').src = '';
+            document.getElementById('video-modal').classList.add('hidden');
+            document.getElementById('video-modal').classList.remove('flex');
+            currentModalDramaId = null;
+        }
+
+        function updateModalSaveBtn() {
+            const btn = document.getElementById('modal-save-btn');
+            if (!btn || !currentModalDramaId) return;
+            const isSaved = savedIds.includes(currentModalDramaId);
+            btn.innerHTML = isSaved ? `<i class="fa-solid fa-bookmark text-brand-gold"></i> Tersimpan` : `<i class="fa-regular fa-bookmark"></i> Simpan Drama`;
+
+            const railIcon = document.getElementById('modal-save-icon');
+            const railLabel = document.getElementById('modal-save-label');
+            if (railIcon) railIcon.className = `${isSaved ? 'fa-solid text-brand-500' : 'fa-regular text-white'} fa-bookmark text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]`;
+            if (railLabel) railLabel.innerText = isSaved ? 'Tersimpan' : 'Simpan';
+
+            const isLiked = likedIds.includes(currentModalDramaId);
+            const likeIcon = document.getElementById('modal-like-icon');
+            const likeCount = document.getElementById('modal-like-count');
+            if (likeIcon) likeIcon.className = `${isLiked ? 'fa-solid text-rose-500' : 'fa-regular text-white'} fa-heart text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]`;
+            if (likeCount) likeCount.innerText = formatLikeCount(currentModalDramaId, isLiked);
+
+            const commentCount = document.getElementById('modal-comment-count');
+            if (commentCount) commentCount.innerText = getCommentCount(currentModalDramaId);
+
+            const isReposted = repostedIds.includes(currentModalDramaId);
+            const repostIcon = document.getElementById('modal-repost-icon');
+            const repostCount = document.getElementById('modal-repost-count');
+            if (repostIcon) repostIcon.className = `fa-solid fa-repeat text-2xl ${isReposted ? 'text-brand-gold' : 'text-white'} drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]`;
+            if (repostCount) repostCount.innerText = getRepostCount(currentModalDramaId);
+        }
+
+        function toggleSaveCurrentModal() { if (currentModalDramaId) toggleSave(currentModalDramaId); }
+
+        function formatLikeCount(id, isLiked) {
+            const base = 206000 + (id.charCodeAt(id.length - 1) * 137) + (isLiked ? 1 : 0);
+            return `${(base / 1000).toFixed(0)} rb`;
+        }
+
+        function getCommentCount(id) {
+            const extra = (dramaComments[id] || []).length;
+            return (2029 + extra).toLocaleString('id-ID');
+        }
+
+        function getRepostCount(id) {
+            return 14 + (repostedIds.includes(id) ? 1 : 0);
+        }
+
+        function toggleLike(id) {
+            if (likedIds.includes(id)) { likedIds = likedIds.filter(x => x !== id); showToast('Suka dibatalkan'); }
+            else { likedIds.push(id); showToast('Drama disukai!'); }
+            renderShortsFeed();
+            if (currentModalDramaId === id) updateModalSaveBtn();
+        }
+
+        function toggleLikeCurrentModal() { if (currentModalDramaId) toggleLike(currentModalDramaId); }
+
+        function toggleRepost(id) {
+            if (repostedIds.includes(id)) { repostedIds = repostedIds.filter(x => x !== id); showToast('Republikasi dibatalkan'); }
+            else { repostedIds.push(id); showToast('Drama dipublikasikan ulang ke profil!'); }
+            renderShortsFeed();
+            if (currentModalDramaId === id) updateModalSaveBtn();
+        }
+
+        function toggleRepostCurrentModal() { if (currentModalDramaId) toggleRepost(currentModalDramaId); }
+
+        function shareDrama(id) {
+            const drama = dramas.find(d => d.id === id);
+            if (!drama) return;
+            const url = `https://youtu.be/${drama.youtubeId}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Tautan drama disalin untuk dibagikan!');
+        }
+
+        function openCommentsDrawer(id) {
+            if (!id) return;
+            activeCommentDramaId = id;
+            const drawer = document.getElementById('comments-drawer');
+            drawer.classList.remove('hidden');
+            drawer.classList.add('flex');
+            renderCommentsList();
+        }
+
+        function closeCommentsDrawer() {
+            const drawer = document.getElementById('comments-drawer');
+            drawer.classList.add('hidden');
+            drawer.classList.remove('flex');
+            activeCommentDramaId = null;
+        }
+
+        function renderCommentsList() {
+            const list = document.getElementById('comments-list');
+            const title = document.getElementById('comments-title');
+            if (!list || !activeCommentDramaId) return;
+            const items = dramaComments[activeCommentDramaId] || [];
+            if (title) title.innerText = `Komentar (${getCommentCount(activeCommentDramaId)})`;
+            list.innerHTML = items.map(c => `
+                <div class="bg-brand-card border border-white/5 rounded-xl p-3">
+                    <p class="text-xs font-bold text-brand-gold">${c.user}</p>
+                    <p class="text-xs text-gray-200 mt-1">${c.text}</p>
+                </div>`).join('');
+        }
+
+        function submitComment(e) {
+            e.preventDefault();
+            if (!activeCommentDramaId) return;
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            if (!text) return;
+            if (!dramaComments[activeCommentDramaId]) dramaComments[activeCommentDramaId] = [];
+            dramaComments[activeCommentDramaId].unshift({
+                user: currentUser ? currentUser.name : 'Penonton',
+                text
+            });
+            input.value = '';
+            renderCommentsList();
+            renderShortsFeed();
+            if (currentModalDramaId === activeCommentDramaId) updateModalSaveBtn();
+            showToast('Komentar terkirim!');
+        }
+
+        function toggleSaveCurrentModal() { if (currentModalDramaId) toggleSave(currentModalDramaId); }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2200);
+        }
+
+        // AUTH LOGIC
+        function openAuthModal() {
+            if (currentUser) {
+                currentUser = null; localStorage.removeItem('cineasia_user'); updateProfileUI();
+                return showToast('Anda berhasil keluar (Logout)');
+            }
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('auth-modal').classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('flex');
+        }
+
+        function switchAuthTab(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('auth-tab-login').className = isLogin ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-brand-500 text-white transition' : 'flex-1 py-2 text-xs font-semibold rounded-lg text-gray-400 hover:text-white transition';
+            document.getElementById('auth-tab-register').className = !isLogin ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-brand-500 text-white transition' : 'flex-1 py-2 text-xs font-semibold rounded-lg text-gray-400 hover:text-white transition';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-register').classList.toggle('hidden', isLogin);
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            if (!email.endsWith('@gmail.com')) return showToast('Harap gunakan alamat email @gmail.com');
+            if (email === DEFAULT_ADMIN.email && password === DEFAULT_ADMIN.password) {
+                currentUser = { name: DEFAULT_ADMIN.name, email: DEFAULT_ADMIN.email, role: 'ADMIN' };
+            } else {
+                const name = email.split('@')[0];
+                currentUser = { name: name.charAt(0).toUpperCase() + name.slice(1), email, role: 'MEMBER' };
+            }
+            localStorage.setItem('cineasia_user', JSON.stringify(currentUser));
+            updateProfileUI(); closeAuthModal();
+            showToast(`Selamat datang, ${currentUser.name}!`);
+        }
+
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            if (!email.endsWith('@gmail.com')) return showToast('Pendaftaran wajib menggunakan @gmail.com');
+            currentUser = { name, email, role: 'MEMBER' };
+            localStorage.setItem('cineasia_user', JSON.stringify(currentUser));
+            updateProfileUI(); closeAuthModal();
+            showToast(`Akun ${email} berhasil didaftarkan!`);
+        }
+
+        function loginWithGoogleSim() {
+            currentUser = { name: 'Putri Ananda', email: 'putri.ananda@gmail.com', role: 'MEMBER' };
+            localStorage.setItem('cineasia_user', JSON.stringify(currentUser));
+            updateProfileUI(); closeAuthModal();
+            showToast('Berhasil masuk dengan Gmail!');
+        }
+
+        function fillDefaultAdmin() {
+            switchAuthTab('login');
+            document.getElementById('login-email').value = DEFAULT_ADMIN.email;
+            document.getElementById('login-password').value = DEFAULT_ADMIN.password;
+            showToast('Kredensial Admin terisi, klik Masuk!');
+        }
+
+        function updateProfileUI() {
+            const nameEl = document.querySelector('#tab-profile h1');
+            const idEl = document.querySelector('#tab-profile h1 + p');
+            const btnText = document.getElementById('profile-auth-text');
+            const btnIcon = document.getElementById('profile-auth-icon');
+            const adminBtn = document.getElementById('profile-admin-btn');
+            if (!nameEl || !idEl) return;
+            if (currentUser) {
+                const badge = currentUser.role === 'ADMIN' ? `<span class="bg-brand-gold text-black text-[9px] font-extrabold px-1.5 py-0.5 rounded ml-1">ADMIN</span>` : `<i class="fa-solid fa-circle-check text-sky-400 text-xs"></i>`;
+                nameEl.innerHTML = `${currentUser.name} ${badge}`;
+                idEl.innerText = `${currentUser.email} • ${currentUser.role}`;
+                btnText.innerText = 'Keluar (Logout)'; btnText.className = 'text-sm font-medium text-rose-400';
+                btnIcon.className = 'fa-solid fa-right-from-bracket text-rose-400 w-5 text-center';
+                if (adminBtn) { adminBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN'); adminBtn.classList.toggle('flex', currentUser.role === 'ADMIN'); }
+            } else {
+                nameEl.innerHTML = `Tamu (Belum Login)`; idEl.innerText = `Masuk dengan Gmail untuk sinkronisasi`;
+                btnText.innerText = 'Masuk / Daftar (Gmail)'; btnText.className = 'text-sm font-medium text-brand-500';
+                btnIcon.className = 'fa-solid fa-right-to-bracket text-brand-500 w-5 text-center';
+                if (adminBtn) { adminBtn.classList.add('hidden'); adminBtn.classList.remove('flex'); }
+            }
+        }
+
+        // ADMIN PANEL & YOUTUBE DATA API V3
+        function openAdminPanel() {
+            if (!currentUser || currentUser.role !== 'ADMIN') return showToast('Akses ditolak! Khusus Admin.');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            document.getElementById('admin-panel').classList.add('flex');
+            updateAdminStats(); renderAdminDramaList();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('admin-panel').classList.remove('flex');
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.adm-section').forEach(el => el.classList.add('hidden'));
+            const active = document.getElementById(`adm-section-${tab}`);
+            if (active) active.classList.remove('hidden');
+            document.querySelectorAll('.adm-tab-btn').forEach(btn => {
+                btn.className = 'adm-tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[10px] font-semibold text-gray-400 hover:bg-white/5 transition' + (btn.id === 'adm-tab-settings' ? ' mt-auto' : '');
+            });
+            const activeBtn = document.getElementById(`adm-tab-${tab}`);
+            if (activeBtn) activeBtn.className = 'adm-tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[10px] font-bold bg-brand-500 text-white transition' + (tab === 'settings' ? ' mt-auto' : '');
+            if (tab === 'manage') renderAdminDramaList();
+            if (tab === 'stats') updateAdminStats();
+        }
+
+        function updateAdminStats() {
+            const el = document.getElementById('adm-stat-dramas');
+            if (el) el.innerText = dramas.length;
+        }
+
+        function extractYouTubeId(input) {
+            const str = (input || '').trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+            const match = str.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+        function parseYouTubeLink() {
+            const id = extractYouTubeId(document.getElementById('adm-link-url').value);
+            if (!id) return showToast('Link / ID YouTube tidak valid!');
+            document.getElementById('adm-link-id').innerText = id;
+            document.getElementById('adm-link-thumb').src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+            document.getElementById('adm-link-preview').classList.remove('hidden');
+            showToast('Video ID berhasil diekstrak!');
+        }
+
+        function addDramaFromLink() {
+            const id = extractYouTubeId(document.getElementById('adm-link-url').value);
+            const title = document.getElementById('adm-link-title').value.trim();
+            if (!id || !title) return showToast('Link YouTube & Judul wajib diisi!');
+            dramas.unshift({
+                id: 'd' + Date.now(), title,
+                category: document.getElementById('adm-link-cat').value,
+                ep: document.getElementById('adm-link-ep').value.trim() || 'Ep 1/50',
+                views: '10K', rating: '9.8', youtubeId: id,
+                desc: document.getElementById('adm-link-desc').value.trim() || 'Drama pendek terbaru pilihan admin.',
+                thumb169: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+                thumb916: `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+            });
+            renderShortsFeed(); renderDiscoverSections(); renderAdminDramaList(); updateAdminStats();
+            document.getElementById('adm-link-url').value = ''; document.getElementById('adm-link-title').value = ''; document.getElementById('adm-link-desc').value = '';
+            document.getElementById('adm-link-preview').classList.add('hidden');
+            showToast(`"${title}" berhasil ditambahkan!`);
+        }
+
+        async function generateFromChannel() {
+            const channel = document.getElementById('adm-chan-input').value.trim();
+            const count = Math.min(1000, parseInt(document.getElementById('adm-chan-count').value, 10) || 50);
+            const category = document.getElementById('adm-chan-cat').value;
+            const apiKey = (document.getElementById('adm-set-apikey')?.value || '').trim();
+            const statusEl = document.getElementById('adm-chan-status');
+            if (!channel) return showToast('Masukkan ID atau @handle Channel YouTube!');
+
+            statusEl.classList.remove('hidden');
+            statusEl.innerText = apiKey
+                ? `Mengambil hingga ${count} video panjang (Non-Shorts) via YouTube Data API v3...`
+                : `Mode simulasi aktif: membuat ${count} placeholder video panjang dari ${channel}...`;
+
+            try {
+                if (apiKey) {
+                    let channelId = channel;
+                    if (!channel.startsWith('UC')) {
+                        const handleParam = channel.startsWith('@') ? `forHandle=${encodeURIComponent(channel)}` : `forUsername=${encodeURIComponent(channel)}`;
+                        const chRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=id&${handleParam}&key=${encodeURIComponent(apiKey)}`);
+                        const chData = await chRes.json();
+                        if (!chData.items || !chData.items.length) throw new Error('Channel tidak ditemukan');
+                        channelId = chData.items[0].id;
+                    }
+
+                    let imported = 0;
+                    let pageToken = '';
+                    while (imported < count) {
+                        const maxResults = Math.min(50, count - imported);
+                        const pageParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+                        // Filter videoDuration=long agar Shorts tidak ikut terambil
+                        const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${encodeURIComponent(channelId)}&maxResults=${maxResults}&order=date&type=video&videoDuration=long${pageParam}&key=${encodeURIComponent(apiKey)}`);
+                        const data = await res.json();
+                        if (!data.items || !data.items.length) break;
+
+                        data.items.forEach((item, i) => {
+                            const vidId = item.id.videoId;
+                            const sn = item.snippet;
+                            dramas.unshift({
+                                id: 'yt' + Date.now() + imported + i, title: sn.title, category, ep: 'Full Movie', views: 'Baru', rating: '9.8',
+                                youtubeId: vidId, desc: sn.description || `Video panjang dari ${sn.channelTitle}`,
+                                thumb169: sn.thumbnails?.high?.url || `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`,
+                                thumb916: sn.thumbnails?.high?.url || `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`
+                            });
+                        });
+                        imported += data.items.length;
+                        statusEl.innerText = `Berhasil menarik ${imported}/${count} video panjang...`;
+                        if (!data.nextPageToken) break;
+                        pageToken = data.nextPageToken;
+                    }
+                    statusEl.innerText = `Selesai! Berhasil impor ${imported} video panjang (Non-Shorts) dari ${channel}.`;
+                } else {
+                    const sampleIds = ['aqz-KE-bpKQ', 'ScMzIvxBSi4', 'YE7VzlLtp-4', 'tgbNymZ7vqY'];
+                    const simCount = Math.min(count, 200);
+                    for (let i = 1; i <= simCount; i++) {
+                        const ytId = sampleIds[(i - 1) % sampleIds.length];
+                        dramas.unshift({
+                            id: 'ch' + Date.now() + i, title: `${channel} Full Movie #${i}`, category,
+                            ep: 'Full Movie', views: `${(i * 12)}K`, rating: '9.7', youtubeId: ytId,
+                            desc: `Simulasi video panjang (Non-Shorts) dari ${channel}.`,
+                            thumb169: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+                            thumb916: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
+                        });
+                    }
+                    statusEl.innerText = `Berhasil impor ${simCount} drama simulasi (isi API Key untuk 1000 video asli).`;
+                }
+                renderShortsFeed(); renderDiscoverSections(); renderAdminDramaList(); updateAdminStats();
+                showToast(`Impor video panjang dari ${channel} selesai!`);
+            } catch (err) {
+                statusEl.innerText = `Gagal API: ${err.message}`;
+                showToast(`Error YouTube API: ${err.message}`);
+            }
+        }
+
+        function renderAdminDramaList(query = '') {
+            const container = document.getElementById('adm-drama-list');
+            if (!container) return;
+            const q = query.trim().toLowerCase();
+            container.innerHTML = dramas.filter(d => !q || d.title.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)).map(d => `
+                <div class="bg-brand-card border border-white/5 rounded-xl p-2 flex items-center gap-2.5">
+                    <img src="${d.thumb169}" class="w-16 aspect-video rounded-lg object-cover shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] font-bold text-white truncate">${d.title}</p>
+                        <p class="text-[9px] text-gray-400">${d.category} • ${d.ep}</p>
+                    </div>
+                    <button onclick="deleteAdminDrama('${d.id}')" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white transition shrink-0">
+                        <i class="fa-solid fa-trash text-[10px]"></i>
+                    </button>
+                </div>`).join('');
+        }
+
+        function deleteAdminDrama(id) {
+            const idx = dramas.findIndex(d => d.id === id);
+            if (idx === -1) return;
+            const removed = dramas.splice(idx, 1)[0];
+            savedIds = savedIds.filter(x => x !== id);
+            renderShortsFeed(); renderDiscoverSections(); renderSavedList();
+            renderAdminDramaList(document.getElementById('adm-manage-search')?.value || '');
+            updateAdminStats(); updateCounters();
+            showToast(`"${removed.title}" dihapus`);
+        }
+
+        function saveAdminSettings() {
+            const appName = document.getElementById('adm-set-name').value.trim();
+            const apiKey = document.getElementById('adm-set-apikey').value.trim();
+            if (appName) document.title = `${appName} - Nonton Drama China Pendek`;
+            if (apiKey) localStorage.setItem('cineasia_yt_apikey', apiKey);
+            showToast('Pengaturan & YouTube API Key disimpan!');
+        }
+    </script>
+</body>
+</html>
