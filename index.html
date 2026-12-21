@@ -136,6 +136,16 @@
       #jipat-launch-splash.is-visible{display:block}
       @media (display-mode:standalone){#jipat-install-banner{display:none!important}}
       @media (display-mode:fullscreen){#jipat-install-banner{display:none!important}}
+      .jipat-grid-section{min-width:0}
+      .jipat-grid-16{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,auto));grid-auto-columns:34%;gap:10px;overscroll-behavior-x:contain}
+      .jipat-grid-916{display:grid;grid-auto-flow:column;grid-template-rows:repeat(8,minmax(0,auto));grid-auto-columns:20%;gap:7px;overscroll-behavior-x:contain}
+      .jipat-grid-card{min-width:0;cursor:pointer}
+      .jipat-grid-card img{display:block;width:100%;height:100%;object-fit:cover}
+      .jipat-grid-card .jipat-poster-916{aspect-ratio:9/16;overflow:hidden;border-radius:9px;background:#171923;border:1px solid rgba(255,255,255,.1);position:relative}
+      .jipat-grid-card .jipat-poster-169{aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#171923;border:1px solid rgba(255,255,255,.1);position:relative}
+      .jipat-grid-card .jipat-card-title{font-size:10px;line-height:1.25;margin-top:4px;color:#e5e7eb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:25px}
+      @media(min-width:640px){.jipat-grid-16{grid-auto-columns:25%}.jipat-grid-916{grid-auto-columns:12.5%}}
+      @media(max-width:360px){.jipat-grid-16{grid-auto-columns:42%}.jipat-grid-916{grid-auto-columns:24%}}
       #jipat-banner-ad{position:relative;width:100%;max-width:728px;margin:2px auto 4px;overflow:hidden;border-radius:8px;background:rgba(255,255,255,.025)}
       #jipat-banner-ad .ad-label{font-size:9px;letter-spacing:.12em;color:#77809a;text-align:center;margin-bottom:2px}
       #jipat-banner-ad-content{position:relative;width:728px;height:90px;left:50%;transform:translateX(-50%);transform-origin:top center}
@@ -290,13 +300,13 @@
                 <!-- Hero Slider 16:9 -->
                 <div id="hero-slider" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory"></div>
 
-                <!-- Grid Kecil 16:9 - 20 Kolom Geser Samping -->
-                <div>
+                <!-- Grid Drama 16:9: 20 kolom horizontal x 5 baris vertikal -->
+                <div class="jipat-grid-section">
                     <div class="flex items-center justify-between mb-2">
-                        <h2 class="text-sm font-bold text-white">Grid Drama 16:9 (20 Kolom)</h2>
+                        <h2 class="text-sm font-bold text-white">Grid Drama 16:9 (20 × 5)</h2>
                         <span class="text-[10px] text-gray-400">Geser ke samping →</span>
                     </div>
-                    <div id="grid-10-col" class="grid grid-flow-col grid-rows-2 auto-cols-[34%] gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+                    <div id="grid-10-col" class="jipat-grid-16 overflow-x-auto no-scrollbar pb-2"></div>
                 </div>
 
                 <!-- Trending List -->
@@ -315,6 +325,15 @@
                 <div>
                     <h2 class="text-sm font-bold text-white mb-2.5">Segera Tayang</h2>
                     <div id="upcoming-slider" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
+                </div>
+
+                <!-- Grid Drama Portrait 9:16: 20 kolom horizontal x 8 baris vertikal -->
+                <div class="jipat-grid-section">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-sm font-bold text-white">Pilihan Drama Vertikal 9:16 (20 × 8)</h2>
+                        <span class="text-[10px] text-gray-400">Geser ke samping →</span>
+                    </div>
+                    <div id="grid-drama-916" class="jipat-grid-916 overflow-x-auto no-scrollbar pb-2"></div>
                 </div>
             </section>
 
@@ -746,15 +765,29 @@
 
             const grid10 = document.getElementById('grid-10-col');
             if (grid10) {
-                const items = Array.from({ length: 20 }, (_, i) => dramas[i % dramas.length]);
+                const items = filtered.slice(0, 100);
                 grid10.innerHTML = items.map((d, idx) => `
-                    <div onclick="openVideoModal('${d.id}')" class="cursor-pointer group">
-                        <div class="aspect-video rounded-xl overflow-hidden bg-brand-card border border-white/10 relative">
-                            <img src="${d.thumb169}" alt="${d.title}" class="w-full h-full object-cover group-hover:scale-105 transition">
+                    <div onclick="openVideoModal('${d.id}')" class="jipat-grid-card group" title="${d.title}">
+                        <div class="jipat-poster-169 relative">
+                            <img src="${d.thumb169 || d.thumb916 || ''}" alt="${d.title}" loading="lazy" class="group-hover:scale-105 transition">
                             <span class="absolute top-1 left-1 bg-black/75 text-white text-[8px] font-bold px-1 rounded">#${idx + 1}</span>
-                            <span class="absolute bottom-1 right-1 bg-brand-500/90 text-white text-[8px] font-bold px-1 rounded">Full</span>
+                            <span class="absolute bottom-1 right-1 bg-brand-500/90 text-white text-[8px] font-bold px-1 rounded">16:9</span>
                         </div>
-                        <p class="text-[10px] font-medium text-gray-200 mt-1 line-clamp-1 leading-tight">${d.title}</p>
+                        <p class="jipat-card-title">${d.title}</p>
+                    </div>`).join('');
+            }
+
+            const grid916 = document.getElementById('grid-drama-916');
+            if (grid916) {
+                const items = filtered.slice(0, 160);
+                grid916.innerHTML = items.map((d, idx) => `
+                    <div onclick="openVideoModal('${d.id}')" class="jipat-grid-card group" title="${d.title}">
+                        <div class="jipat-poster-916 relative">
+                            <img src="${d.thumb916 || d.thumb169 || ''}" alt="${d.title}" loading="lazy" class="group-hover:scale-105 transition">
+                            <span class="absolute top-1 left-1 bg-black/75 text-white text-[8px] font-bold px-1 rounded">#${idx + 1}</span>
+                            <span class="absolute bottom-1 right-1 bg-brand-500/90 text-white text-[8px] font-bold px-1 rounded">9:16</span>
+                        </div>
+                        <p class="jipat-card-title">${d.title}</p>
                     </div>`).join('');
             }
 
