@@ -231,6 +231,23 @@
                     </button>
                 </div>
 
+                <!-- Adsterra Player Companion 300x250 -->
+                <div id="jipat-player-ad" class="absolute left-1/2 bottom-24 z-[19] -translate-x-1/2 w-[min(300px,calc(100vw-24px))] min-h-[250px] rounded-xl bg-black/85 border border-white/15 p-1 shadow-2xl">
+                    <div class="text-center text-[9px] tracking-widest text-gray-400 mb-1">IKLAN</div>
+                    <div id="jipat-player-ad-content" class="w-[300px] max-w-full min-h-[250px] mx-auto overflow-hidden">
+                        <script>
+                          atOptions = {
+                            'key' : '286510e8e24e243944354e63a30d40e1',
+                            'format' : 'iframe',
+                            'height' : 250,
+                            'width' : 300,
+                            'params' : {}
+                          };
+                        </script>
+                        <script data-cfasync="false" src="https://brijmohan.org/22/286510e8e24e243944354e63a30d40e1"></script>
+                    </div>
+                </div>
+
                 <!-- Bottom HUD (Auto-hide 10 detik) -->
                 <div id="modal-hud-bottom" onclick="event.stopPropagation();" class="player-hud w-full p-4 pb-[max(1rem,env(safe-area-inset-bottom))] absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex items-center justify-between gap-3">
                     <button id="modal-save-btn" onclick="toggleSaveCurrentModal()" class="flex items-center gap-2 bg-black/55 backdrop-blur px-4 py-2.5 rounded-full text-sm font-medium border border-white/15">
