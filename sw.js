@@ -1,12 +1,12 @@
-const CACHE_NAME = 'jipat-pwa-v4';
+const CACHE_NAME = 'jipat-pwa-v5';
 const APP_SHELL = [
   '/',
   '/site.webmanifest',
-  '/public/brand/favicon.svg',
-  '/public/brand/jipat-mark.svg',
-  '/public/brand/icon-192.png',
-  '/public/brand/icon-512.png',
-  '/public/brand/splash-screen.svg'
+  '/public/brand/jipat-logo-icon.png',
+  '/public/brand/jipat-logo-icon.png',
+  '/public/brand/jipat-logo-icon.png',
+  '/public/brand/jipat-logo-icon.png',
+  '/public/brand/jipat-splash-screen.png'
 ];
 
 // Cache each asset independently. A missing optional image must not block
