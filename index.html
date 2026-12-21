@@ -1525,6 +1525,8 @@
     (() => {
       const banner = document.getElementById('jipat-banner-ad');
       const bannerContent = document.getElementById('jipat-banner-ad-content');
+      const trendingAd = document.getElementById('jipat-trending-ad');
+      const trendingAdContent = document.getElementById('jipat-trending-ad-content');
       const anchor = document.getElementById('jipat-anchor-ad');
       const close = document.getElementById('jipat-anchor-close');
       const modal = document.getElementById('video-modal');
@@ -1536,6 +1538,15 @@
         };
         fitBanner();
         window.addEventListener('resize', fitBanner, {passive:true});
+      }
+      if (trendingAd && trendingAdContent) {
+        const fitTrendingAd = () => {
+          const scale = Math.min(1, trendingAd.clientWidth / 728);
+          trendingAdContent.style.transform = 'translateX(-50%) scale(' + scale + ')';
+          trendingAd.style.height = (90 * scale + 18) + 'px';
+        };
+        fitTrendingAd();
+        window.addEventListener('resize', fitTrendingAd, {passive:true});
       }
       if (!anchor || !close) return;
       const closed = () => {
