@@ -997,4 +997,384 @@
             if (railLabel) railLabel.innerText = isSaved ? 'Tersimpan' : 'Simpan';
 
             const isLiked = likedIds.includes(currentModalDramaId);
-            const likeIcon = document.getElementById('modal-like-icon');
+            const likeIcon = document.getElementById('modal-like-icon');            const likeCount = document.getElementById('modal-like-count');
+            if (likeIcon) likeIcon.className = `${isLiked ? 'fa-solid text-rose-500' : 'fa-regular text-white'} fa-heart text-2xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]`;
+            if (likeCount) likeCount.innerText = formatLikeCount(currentModalDramaId, isLiked);
+
+            const commentCount = document.getElementById('modal-comment-count');
+            if (commentCount) commentCount.innerText = getCommentCount(currentModalDramaId);
+
+            const isReposted = repostedIds.includes(currentModalDramaId);
+            const repostIcon = document.getElementById('modal-repost-icon');
+            const repostCount = document.getElementById('modal-repost-count');
+            if (repostIcon) repostIcon.className = `fa-solid fa-repeat text-2xl ${isReposted ? 'text-brand-gold' : 'text-white'} drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]`;
+            if (repostCount) repostCount.innerText = getRepostCount(currentModalDramaId);
+        }
+
+        function toggleSaveCurrentModal() { if (currentModalDramaId) toggleSave(currentModalDramaId); }
+
+        function formatLikeCount(id, isLiked) {
+            const base = 206000 + (id.charCodeAt(id.length - 1) * 137) + (isLiked ? 1 : 0);
+            return `${(base / 1000).toFixed(0)} rb`;
+        }
+
+        function getCommentCount(id) {
+            const extra = (dramaComments[id] || []).length;
+            return (2029 + extra).toLocaleString('id-ID');
+        }
+
+        function getRepostCount(id) {
+            return 14 + (repostedIds.includes(id) ? 1 : 0);
+        }
+
+        function toggleLike(id) {
+            if (likedIds.includes(id)) { likedIds = likedIds.filter(x => x !== id); showToast('Suka dibatalkan'); }
+            else { likedIds.push(id); showToast('Drama disukai!'); }
+            renderShortsFeed();
+            if (currentModalDramaId === id) updateModalSaveBtn();
+        }
+
+        function toggleLikeCurrentModal() { if (currentModalDramaId) toggleLike(currentModalDramaId); }
+
+        function toggleRepost(id) {
+            if (repostedIds.includes(id)) { repostedIds = repostedIds.filter(x => x !== id); showToast('Republikasi dibatalkan'); }
+            else { repostedIds.push(id); showToast('Drama dipublikasikan ulang ke profil!'); }
+            renderShortsFeed();
+            if (currentModalDramaId === id) updateModalSaveBtn();
+        }
+
+        function toggleRepostCurrentModal() { if (currentModalDramaId) toggleRepost(currentModalDramaId); }
+
+        function shareDrama(id) {
+            const drama = dramas.find(d => d.id === id);
+            if (!drama) return;
+            const url = `https://youtu.be/${drama.youtubeId}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Tautan drama disalin untuk dibagikan!');
+        }
+
+        function openCommentsDrawer(id) {
+            if (!id) return;
+            activeCommentDramaId = id;
+            const drawer = document.getElementById('comments-drawer');
+            drawer.classList.remove('hidden');
+            drawer.classList.add('flex');
+            renderCommentsList();
+        }
+
+        function closeCommentsDrawer() {
+            const drawer = document.getElementById('comments-drawer');
+            drawer.classList.add('hidden');
+            drawer.classList.remove('flex');
+            activeCommentDramaId = null;
+        }
+
+        function renderCommentsList() {
+            const list = document.getElementById('comments-list');
+            const title = document.getElementById('comments-title');
+            if (!list || !activeCommentDramaId) return;
+            const items = dramaComments[activeCommentDramaId] || [];
+            if (title) title.innerText = `Komentar (${getCommentCount(activeCommentDramaId)})`;
+            list.innerHTML = items.map(c => `
+                <div class="bg-brand-card border border-white/5 rounded-xl p-3">
+                    <p class="text-xs font-bold text-brand-gold">${c.user}</p>
+                    <p class="text-xs text-gray-200 mt-1">${c.text}</p>
+                </div>`).join('');
+        }
+
+        function submitComment(e) {
+            e.preventDefault();
+            if (!activeCommentDramaId) return;
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            if (!text) return;
+            if (!dramaComments[activeCommentDramaId]) dramaComments[activeCommentDramaId] = [];
+            dramaComments[activeCommentDramaId].unshift({
+                user: currentUser ? currentUser.name : 'Penonton',
+                text
+            });
+            input.value = '';
+            renderCommentsList();
+            renderShortsFeed();
+            if (currentModalDramaId === activeCommentDramaId) updateModalSaveBtn();
+            showToast('Komentar terkirim!');
+        }
+
+        function toggleSaveCurrentModal() { if (currentModalDramaId) toggleSave(currentModalDramaId); }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2200);
+        }
+
+        // AUTH LOGIC
+        function openAuthModal() {
+            if (currentUser) {
+                currentUser = null; localStorage.removeItem('jipat_user'); updateProfileUI();
+                return showToast('Anda berhasil keluar (Logout)');
+            }
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('auth-modal').classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('flex');
+        }
+
+        function switchAuthTab(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('auth-tab-login').className = isLogin ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-brand-500 text-white transition' : 'flex-1 py-2 text-xs font-semibold rounded-lg text-gray-400 hover:text-white transition';
+            document.getElementById('auth-tab-register').className = !isLogin ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-brand-500 text-white transition' : 'flex-1 py-2 text-xs font-semibold rounded-lg text-gray-400 hover:text-white transition';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-register').classList.toggle('hidden', isLogin);
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            if (!email.endsWith('@gmail.com')) return showToast('Harap gunakan alamat email @gmail.com');
+            if (email === DEFAULT_ADMIN.email && password === DEFAULT_ADMIN.password) {
+                currentUser = { name: DEFAULT_ADMIN.name, email: DEFAULT_ADMIN.email, role: 'ADMIN' };
+            } else {
+                const name = email.split('@')[0];
+                currentUser = { name: name.charAt(0).toUpperCase() + name.slice(1), email, role: 'MEMBER' };
+            }
+            localStorage.setItem('jipat_user', JSON.stringify(currentUser));
+            updateProfileUI(); closeAuthModal();
+            showToast(`Selamat datang, ${currentUser.name}!`);
+        }
+
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            if (!email.endsWith('@gmail.com')) return showToast('Pendaftaran wajib menggunakan @gmail.com');
+            currentUser = { name, email, role: 'MEMBER' };
+            localStorage.setItem('jipat_user', JSON.stringify(currentUser));
+            updateProfileUI(); closeAuthModal();
+            showToast(`Akun ${email} berhasil didaftarkan!`);
+        }
+
+        function loginWithGoogleSim() {
+            currentUser = { name: 'Putri Ananda', email: 'putri.ananda@gmail.com', role: 'MEMBER' };
+            localStorage.setItem('jipat_user', JSON.stringify(currentUser));
+            updateProfileUI(); closeAuthModal();
+            showToast('Berhasil masuk dengan Gmail!');
+        }
+
+        function fillDefaultAdmin() {
+            switchAuthTab('login');
+            document.getElementById('login-email').value = DEFAULT_ADMIN.email;
+            document.getElementById('login-password').value = DEFAULT_ADMIN.password;
+            showToast('Kredensial Admin terisi, klik Masuk!');
+        }
+
+        function updateProfileUI() {
+            const nameEl = document.querySelector('#tab-profile h1');
+            const idEl = document.querySelector('#tab-profile h1 + p');
+            const btnText = document.getElementById('profile-auth-text');
+            const btnIcon = document.getElementById('profile-auth-icon');
+            const adminBtn = document.getElementById('profile-admin-btn');
+            if (!nameEl || !idEl) return;
+            if (currentUser) {
+                const badge = currentUser.role === 'ADMIN' ? `<span class="bg-brand-gold text-black text-[9px] font-extrabold px-1.5 py-0.5 rounded ml-1">ADMIN</span>` : `<i class="fa-solid fa-circle-check text-sky-400 text-xs"></i>`;
+                nameEl.innerHTML = `${currentUser.name} ${badge}`;
+                idEl.innerText = `${currentUser.email} • ${currentUser.role}`;
+                btnText.innerText = 'Keluar (Logout)'; btnText.className = 'text-sm font-medium text-rose-400';
+                btnIcon.className = 'fa-solid fa-right-from-bracket text-rose-400 w-5 text-center';
+                if (adminBtn) { adminBtn.classList.toggle('hidden', currentUser.role !== 'ADMIN'); adminBtn.classList.toggle('flex', currentUser.role === 'ADMIN'); }
+            } else {
+                nameEl.innerHTML = `Tamu (Belum Login)`; idEl.innerText = `Masuk dengan Gmail untuk sinkronisasi`;
+                btnText.innerText = 'Masuk / Daftar (Gmail)'; btnText.className = 'text-sm font-medium text-brand-500';
+                btnIcon.className = 'fa-solid fa-right-to-bracket text-brand-500 w-5 text-center';
+                if (adminBtn) { adminBtn.classList.add('hidden'); adminBtn.classList.remove('flex'); }
+            }
+        }
+
+        // ADMIN PANEL & YOUTUBE DATA API V3
+        function openAdminPanel() {
+            if (!currentUser || currentUser.role !== 'ADMIN') return showToast('Akses ditolak! Khusus Admin.');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            document.getElementById('admin-panel').classList.add('flex');
+            updateAdminStats(); renderAdminDramaList();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('admin-panel').classList.remove('flex');
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.adm-section').forEach(el => el.classList.add('hidden'));
+            const active = document.getElementById(`adm-section-${tab}`);
+            if (active) active.classList.remove('hidden');
+            document.querySelectorAll('.adm-tab-btn').forEach(btn => {
+                btn.className = 'adm-tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[10px] font-semibold text-gray-400 hover:bg-white/5 transition' + (btn.id === 'adm-tab-settings' ? ' mt-auto' : '');
+            });
+            const activeBtn = document.getElementById(`adm-tab-${tab}`);
+            if (activeBtn) activeBtn.className = 'adm-tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-xl text-[10px] font-bold bg-brand-500 text-white transition' + (tab === 'settings' ? ' mt-auto' : '');
+            if (tab === 'manage') renderAdminDramaList();
+            if (tab === 'stats') updateAdminStats();
+        }
+
+        function updateAdminStats() {
+            const el = document.getElementById('adm-stat-dramas');
+            if (el) el.innerText = dramas.length;
+        }
+
+        function extractYouTubeId(input) {
+            const str = (input || '').trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+            const match = str.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+        function parseYouTubeLink() {
+            const id = extractYouTubeId(document.getElementById('adm-link-url').value);
+            if (!id) return showToast('Link / ID YouTube tidak valid!');
+            document.getElementById('adm-link-id').innerText = id;
+            document.getElementById('adm-link-thumb').src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+            document.getElementById('adm-link-preview').classList.remove('hidden');
+            showToast('Video ID berhasil diekstrak!');
+        }
+
+        function addDramaFromLink() {
+            const id = extractYouTubeId(document.getElementById('adm-link-url').value);
+            const title = document.getElementById('adm-link-title').value.trim();
+            if (!id || !title) return showToast('Link YouTube & Judul wajib diisi!');
+            dramas.unshift({
+                id: 'd' + Date.now(), title,
+                category: document.getElementById('adm-link-cat').value,
+                ep: document.getElementById('adm-link-ep').value.trim() || 'Ep 1/50',
+                views: '10K', rating: '9.8', youtubeId: id,
+                desc: document.getElementById('adm-link-desc').value.trim() || 'Drama pendek terbaru pilihan admin.',
+                thumb169: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+                thumb916: `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+            });
+            renderShortsFeed(); renderDiscoverSections(); renderAdminDramaList(); updateAdminStats();
+            document.getElementById('adm-link-url').value = ''; document.getElementById('adm-link-title').value = ''; document.getElementById('adm-link-desc').value = '';
+            document.getElementById('adm-link-preview').classList.add('hidden');
+            showToast(`"${title}" berhasil ditambahkan!`);
+        }
+
+        async function generateFromChannel() {
+            const channel = document.getElementById('adm-chan-input').value.trim();
+            const count = Math.min(1000, parseInt(document.getElementById('adm-chan-count').value, 10) || 50);
+            const category = document.getElementById('adm-chan-cat').value;
+            const apiKey = (document.getElementById('adm-set-apikey')?.value || '').trim();
+            const statusEl = document.getElementById('adm-chan-status');
+            if (!channel) return showToast('Masukkan ID atau @handle Channel YouTube!');
+
+            statusEl.classList.remove('hidden');
+            statusEl.innerText = apiKey
+                ? `Mengambil hingga ${count} video panjang (Non-Shorts) via YouTube Data API v3...`
+                : `Mode simulasi aktif: membuat ${count} placeholder video panjang dari ${channel}...`;
+
+            try {
+                if (apiKey) {
+                    let channelId = channel;
+                    if (!channel.startsWith('UC')) {
+                        const handleParam = channel.startsWith('@') ? `forHandle=${encodeURIComponent(channel)}` : `forUsername=${encodeURIComponent(channel)}`;
+                        const chRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=id&${handleParam}&key=${encodeURIComponent(apiKey)}`);
+                        const chData = await chRes.json();
+                        if (!chData.items || !chData.items.length) throw new Error('Channel tidak ditemukan');
+                        channelId = chData.items[0].id;
+                    }
+
+                    let imported = 0;
+                    let pageToken = '';
+                    while (imported < count) {
+                        const maxResults = Math.min(50, count - imported);
+                        const pageParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+                        // Filter videoDuration=long agar Shorts tidak ikut terambil
+                        const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${encodeURIComponent(channelId)}&maxResults=${maxResults}&order=date&type=video&videoDuration=long${pageParam}&key=${encodeURIComponent(apiKey)}`);
+                        const data = await res.json();
+                        if (!data.items || !data.items.length) break;
+
+                        data.items.forEach((item, i) => {
+                            const vidId = item.id.videoId;
+                            const sn = item.snippet;
+                            dramas.unshift({
+                                id: 'yt' + Date.now() + imported + i, title: sn.title, category, ep: 'Full Movie', views: 'Baru', rating: '9.8',
+                                youtubeId: vidId, desc: sn.description || `Video panjang dari ${sn.channelTitle}`,
+                                thumb169: sn.thumbnails?.high?.url || `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`,
+                                thumb916: sn.thumbnails?.high?.url || `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`
+                            });
+                        });
+                        imported += data.items.length;
+                        statusEl.innerText = `Berhasil menarik ${imported}/${count} video panjang...`;
+                        if (!data.nextPageToken) break;
+                        pageToken = data.nextPageToken;
+                    }
+                    statusEl.innerText = `Selesai! Berhasil impor ${imported} video panjang (Non-Shorts) dari ${channel}.`;
+                } else {
+                    const sampleIds = ['aqz-KE-bpKQ', 'ScMzIvxBSi4', 'YE7VzlLtp-4', 'tgbNymZ7vqY'];
+                    const simCount = Math.min(count, 200);
+                    for (let i = 1; i <= simCount; i++) {
+                        const ytId = sampleIds[(i - 1) % sampleIds.length];
+                        dramas.unshift({
+                            id: 'ch' + Date.now() + i, title: `${channel} Full Movie #${i}`, category,
+                            ep: 'Full Movie', views: `${(i * 12)}K`, rating: '9.7', youtubeId: ytId,
+                            desc: `Simulasi video panjang (Non-Shorts) dari ${channel}.`,
+                            thumb169: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+                            thumb916: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
+                        });
+                    }
+                    statusEl.innerText = `Berhasil impor ${simCount} drama simulasi (isi API Key untuk 1000 video asli).`;
+                }
+                renderShortsFeed(); renderDiscoverSections(); renderAdminDramaList(); updateAdminStats();
+                showToast(`Impor video panjang dari ${channel} selesai!`);
+            } catch (err) {
+                statusEl.innerText = `Gagal API: ${err.message}`;
+                showToast(`Error YouTube API: ${err.message}`);
+            }
+        }
+
+        function renderAdminDramaList(query = '') {
+            const container = document.getElementById('adm-drama-list');
+            if (!container) return;
+            const q = query.trim().toLowerCase();
+            container.innerHTML = dramas.filter(d => !q || d.title.toLowerCase().includes(q) || d.category.toLowerCase().includes(q)).map(d => `
+                <div class="bg-brand-card border border-white/5 rounded-xl p-2 flex items-center gap-2.5">
+                    <img src="${d.thumb169}" class="w-16 aspect-video rounded-lg object-cover shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] font-bold text-white truncate">${d.title}</p>
+                        <p class="text-[9px] text-gray-400">${d.category} • ${d.ep}</p>
+                    </div>
+                    <button onclick="deleteAdminDrama('${d.id}')" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white transition shrink-0">
+                        <i class="fa-solid fa-trash text-[10px]"></i>
+                    </button>
+                </div>`).join('');
+        }
+
+        function deleteAdminDrama(id) {
+            const idx = dramas.findIndex(d => d.id === id);
+            if (idx === -1) return;
+            const removed = dramas.splice(idx, 1)[0];
+            savedIds = savedIds.filter(x => x !== id);
+            renderShortsFeed(); renderDiscoverSections(); renderSavedList();
+            renderAdminDramaList(document.getElementById('adm-manage-search')?.value || '');
+            updateAdminStats(); updateCounters();
+            showToast(`"${removed.title}" dihapus`);
+        }
+
+        function saveAdminSettings() {
+            const appName = document.getElementById('adm-set-name').value.trim();
+            const apiKey = document.getElementById('adm-set-apikey').value.trim();
+            if (appName) document.title = `${appName} — Streaming Drama Asia`;
+            if (apiKey) localStorage.setItem('jipat_yt_apikey', apiKey);
+            showToast('Pengaturan & YouTube API Key disimpan!');
+        }
+    </script>
+</body>
+</html>
